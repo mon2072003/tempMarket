@@ -10,7 +10,8 @@ enum SeasonalFestival { christmas, easter, ramadan, eidAlAdha }
 SeasonalFestival? seasonalFestivalForDate(DateTime date) {
   final day = DateTime.utc(date.year, date.month, date.day);
 
-  if (day.month == 12 && day.day >= 24 && day.day <= 26) {
+  // Egypt's Coptic Christmas is January 7; show the badge across the holiday.
+  if (day.month == 1 && day.day >= 6 && day.day <= 8) {
     return SeasonalFestival.christmas;
   }
 

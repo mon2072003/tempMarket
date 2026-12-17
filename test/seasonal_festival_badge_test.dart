@@ -3,12 +3,15 @@ import 'package:commerce_multistore_app/views/home/widgets/seasonal_festival_bad
 
 void main() {
   group('seasonalFestivalForDate', () {
-    test('shows Santa around Christmas', () {
+    test('shows Santa around Coptic Christmas in Egypt', () {
       expect(
-        seasonalFestivalForDate(DateTime(2026, 12, 25)),
+        seasonalFestivalForDate(DateTime(2027, 1, 7)),
         SeasonalFestival.christmas,
       );
-      expect(seasonalFestivalForDate(DateTime(2026, 12, 27)), isNull);
+      expect(
+        seasonalFestivalForDate(DateTime(2026, 12, 25)),
+        isNot(SeasonalFestival.christmas),
+      );
     });
 
     test('uses Orthodox Easter for the Easter eggs', () {
