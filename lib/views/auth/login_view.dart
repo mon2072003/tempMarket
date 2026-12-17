@@ -51,27 +51,25 @@ class _LoginViewState extends State<LoginView> {
                   // Brand Icon & Badge
                   Center(
                     child: Container(
-                      width: 80,
-                      height: 80,
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [primary, brand.secondaryColor],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        shape: BoxShape.circle,
+                        borderRadius: BorderRadius.circular(20),
                         boxShadow: [
                           BoxShadow(
-                            color: primary.withAlpha(80),
+                            color: primary.withAlpha(55),
                             blurRadius: 16,
                             offset: const Offset(0, 6),
                           ),
                         ],
                       ),
-                      child: Icon(
-                        brand.businessType.icon,
-                        size: 40,
-                        color: Colors.white,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: Image.asset(
+                          'assets/branding/temp_market_icon.png',
+                          width: 80,
+                          height: 80,
+                          fit: BoxFit.cover,
+                          semanticLabel: 'tempMarket',
+                        ),
                       ),
                     ),
                   ),

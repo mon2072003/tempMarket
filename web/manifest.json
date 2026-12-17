@@ -1,11 +1,11 @@
 {
-    "name": "commerce_multistore_app",
-    "short_name": "commerce_multistore_app",
+    "name": "tempMarket",
+    "short_name": "tempMarket",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#174C78",
+    "theme_color": "#174C78",
+    "description": "Shop products from trusted local stores with tempMarket.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

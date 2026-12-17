@@ -31,13 +31,15 @@ class HomeView extends StatelessWidget {
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withAlpha(30),
-                borderRadius: BorderRadius.circular(10),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Image.asset(
+                'assets/branding/temp_market_icon.png',
+                width: 34,
+                height: 34,
+                fit: BoxFit.cover,
+                semanticLabel: 'tempMarket',
               ),
-              child: Icon(brand.businessType.icon, size: 20, color: theme.colorScheme.primary),
             ),
             const SizedBox(width: 10),
             Flexible(

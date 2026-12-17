@@ -213,7 +213,10 @@ REVOKE ALL ON FUNCTION public.claim_courier_order(TEXT) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.claim_courier_order(TEXT) TO authenticated;
 REVOKE ALL ON FUNCTION public.update_courier_order_status(TEXT, TEXT) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.update_courier_order_status(TEXT, TEXT) TO authenticated;
--- Only administrators can approve couriers or change account roles.
+-- Only administrators can approve couriers, change roles, or ban accounts.
+
+ALTER TABLE public.profiles
+  ADD COLUMN IF NOT EXISTS is_banned BOOLEAN NOT NULL DEFAULT FALSE;
 DROP POLICY IF EXISTS "Profiles updatable by user" ON public.profiles;
 DROP POLICY IF EXISTS "Users update own profile or admins" ON public.profiles;
 CREATE POLICY "Users update own profile or admins" ON public.profiles
@@ -235,7 +238,7 @@ BEGIN
   IF auth.uid() IS NOT NULL
      AND NEW.role IS DISTINCT FROM OLD.role
      AND NOT public.is_current_user_admin() THEN
-    RAISE EXCEPTION 'Only administrators can change profile roles.';
+    RAISE EXCEPTION 'Only administrators can change user roles or ban status.';
   END IF;
   RETURN NEW;
 END;
@@ -243,7 +246,7 @@ $$;
 
 DROP TRIGGER IF EXISTS prevent_profile_role_escalation ON public.profiles;
 CREATE TRIGGER prevent_profile_role_escalation
-  BEFORE UPDATE OF role ON public.profiles
+  BEFORE UPDATE OF role, is_banned ON public.profiles
   FOR EACH ROW EXECUTE FUNCTION public.prevent_profile_role_escalation();
 
 DROP POLICY IF EXISTS "Driver applications can be inserted" ON public.driver_applications;

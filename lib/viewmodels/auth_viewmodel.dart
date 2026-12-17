@@ -57,10 +57,23 @@ class AuthViewModel extends ChangeNotifier {
       phone: metadata['phone']?.toString() ?? user.phone ?? '',
       avatarUrl: metadata['avatar_url']?.toString() ?? '',
       address: metadata['address']?.toString() ?? 'ط§ظ„ظ…ظ…ظ„ظƒط© ط§ظ„ط¹ط±ط¨ظٹط© ط§ظ„ط³ط¹ظˆط¯ظٹط©',
-      role: metadata['role'] == 'admin' ? UserRole.admin : UserRole.customer,
+      role: UserRole.customer,
     );
     notifyListeners();
     _loadCourierApproval();
+    _loadProfileRole(user.id);
+  }
+
+  Future<void> _loadProfileRole(String userId) async {
+    final roleName = await SupabaseService().getCurrentUserRole();
+    if (roleName == null || _currentUser?.id != userId) return;
+    final role = UserRole.values.firstWhere(
+      (candidate) => candidate.name == roleName.toLowerCase(),
+      orElse: () => UserRole.customer,
+    );
+    if (_currentUser?.role == role) return;
+    _currentUser = _currentUser!.copyWith(role: role);
+    notifyListeners();
   }
 
   Future<void> _loadCourierApproval() async {

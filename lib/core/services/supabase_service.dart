@@ -597,6 +597,7 @@ class SupabaseService {
   /// Post a product review to Supabase and update product aggregate rating
   Future<bool> insertReview(String productId, ReviewModel review) async {
     if (!_isInitialized) return false;
+    if (await isCurrentUserBanned()) return false;
 
     try {
       await client.from('reviews').insert(review.toJson(productId));
@@ -660,14 +661,66 @@ class SupabaseService {
     required String message,
   }) async {
     if (!_isInitialized) return false;
+    final userId = client.auth.currentUser?.id;
+    if (userId == null) return false;
     try {
       await client.from('support_tickets').insert({
         'id': 'ticket_${DateTime.now().millisecondsSinceEpoch}',
+        'user_id': userId,
         'user_name': name,
         'user_email': email,
         'subject': subject,
         'message': message,
       });
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> getMySupportTickets() async {
+    if (!_isInitialized) return [];
+    final userId = client.auth.currentUser?.id;
+    if (userId == null) return [];
+    try {
+      final rows = await client
+          .from('support_tickets')
+          .select()
+          .eq('user_id', userId)
+          .order('created_at', ascending: false);
+      return List<Map<String, dynamic>>.from(rows);
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> getSupportTickets() async {
+    if (!_isInitialized) return [];
+    try {
+      final rows = await client
+          .from('support_tickets')
+          .select()
+          .order('created_at', ascending: false);
+      return List<Map<String, dynamic>>.from(rows);
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<bool> replyToSupportTicket({
+    required String ticketId,
+    required String reply,
+  }) async {
+    if (!_isInitialized || client.auth.currentUser == null) return false;
+    try {
+      await client
+          .from('support_tickets')
+          .update({
+            'admin_reply': reply,
+            'replied_at': DateTime.now().toUtc().toIso8601String(),
+            'status': 'answered',
+          })
+          .eq('id', ticketId);
       return true;
     } catch (_) {
       return false;
@@ -732,6 +785,55 @@ class SupabaseService {
       return List<Map<String, dynamic>>.from(res);
     } catch (_) {
       return [];
+    }
+  }
+
+  Future<String?> getCurrentUserRole() async {
+    if (!_isInitialized) return null;
+    final userId = client.auth.currentUser?.id;
+    if (userId == null) return null;
+    try {
+      final profile = await client
+          .from('profiles')
+          .select('role')
+          .eq('id', userId)
+          .maybeSingle();
+      return profile?['role']?.toString();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<bool> updateManagedUser({
+    required String userId,
+    required bool isBanned,
+    String? role,
+  }) async {
+    if (!_isInitialized) return false;
+    try {
+      await client
+          .from('profiles')
+          .update({'is_banned': isBanned, if (role != null) 'role': role})
+          .eq('id', userId);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> isCurrentUserBanned() async {
+    if (!_isInitialized) return false;
+    final userId = client.auth.currentUser?.id;
+    if (userId == null) return false;
+    try {
+      final row = await client
+          .from('profiles')
+          .select('is_banned')
+          .eq('id', userId)
+          .maybeSingle();
+      return row?['is_banned'] == true;
+    } catch (_) {
+      return false;
     }
   }
 
@@ -844,6 +946,7 @@ class SupabaseService {
       email: email,
       password: password,
       data: {'name': name, 'phone': phone},
+      emailRedirectTo: 'commerceapp://verify-account',
     );
   }
 

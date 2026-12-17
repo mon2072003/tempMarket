@@ -13,6 +13,7 @@ import '../../data/models/notification_model.dart';
 import '../../data/models/category_model.dart';
 import '../../data/models/promo_code_model.dart';
 import '../../viewmodels/products_viewmodel.dart';
+import '../../viewmodels/cart_viewmodel.dart';
 import '../../viewmodels/theme_viewmodel.dart';
 import '../../viewmodels/auth_viewmodel.dart';
 
@@ -36,6 +37,8 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
   late TextEditingController _whatsappCtrl;
   late TextEditingController _emailCtrl;
   late TextEditingController _addressCtrl;
+  late TextEditingController _deliveryFeeCtrl;
+  late TextEditingController _vatPercentageCtrl;
   late BusinessType _selectedBusinessType;
 
   // Controllers for Push Notification Broadcast
@@ -50,6 +53,7 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
   // Real-time Supabase Data
   List<Map<String, dynamic>> _supabaseProfiles = [];
   List<Map<String, dynamic>> _supabaseOrders = [];
+  List<Map<String, dynamic>> _supportTickets = [];
   List<Map<String, dynamic>> _driverApplications = [];
   List<Map<String, dynamic>> _supabaseReviews = [];
   String? _reviewAnalyticsError;
@@ -60,7 +64,7 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 7, vsync: this);
+    _tabController = TabController(length: 8, vsync: this);
 
     final currentBrand = Provider.of<ThemeViewModel>(
       context,
@@ -72,6 +76,12 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
     _whatsappCtrl = TextEditingController(text: currentBrand.whatsappNumber);
     _emailCtrl = TextEditingController(text: currentBrand.email);
     _addressCtrl = TextEditingController(text: currentBrand.addressAr);
+    _deliveryFeeCtrl = TextEditingController(
+      text: currentBrand.deliveryFee.toString(),
+    );
+    _vatPercentageCtrl = TextEditingController(
+      text: currentBrand.vatPercentage.toString(),
+    );
     _selectedBusinessType = currentBrand.businessType;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -96,11 +106,13 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
       final profiles = await supabase.getProfiles();
       final orders = await supabase.getOrdersWithItems();
       final applications = await supabase.getDriverApplications();
+      final supportTickets = await supabase.getSupportTickets();
       if (mounted) {
         setState(() {
           _supabaseProfiles = profiles;
           _supabaseOrders = orders;
           _driverApplications = applications;
+          _supportTickets = supportTickets;
         });
       }
     } catch (_) {}
@@ -146,6 +158,8 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
     _whatsappCtrl.dispose();
     _emailCtrl.dispose();
     _addressCtrl.dispose();
+    _deliveryFeeCtrl.dispose();
+    _vatPercentageCtrl.dispose();
     _notifTitleArCtrl.dispose();
     _notifTitleEnCtrl.dispose();
     _notifBodyArCtrl.dispose();
@@ -237,6 +251,12 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
               text: loc.isArabic ? 'بيانات المستخدمين' : 'Users Management',
             ),
             Tab(
+              icon: const Icon(Icons.support_agent_outlined, size: 20),
+              text: loc.isArabic
+                  ? '\u0631\u0633\u0627\u0626\u0644 \u0627\u0644\u062F\u0639\u0645'
+                  : 'Support Inbox',
+            ),
+            Tab(
               icon: const Icon(Icons.delivery_dining_outlined, size: 20),
               text: loc.isArabic ? 'مراجعة طلبات المندوبين' : 'Courier Review',
             ),
@@ -263,6 +283,7 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
                 _buildProductsTab(theme, loc, primary),
                 _buildPurchasedOrdersTab(theme, loc, primary),
                 _buildUsersTab(theme, loc, primary),
+                _buildSupportInboxTab(theme, loc, primary),
                 _buildCourierApplicationsTab(theme, loc, primary),
                 _buildPromoCodesTab(theme, loc, primary),
                 _buildBrandSettingsTab(theme, loc, primary),
@@ -302,6 +323,55 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
     final avgOrderVal = revenueOrders.isNotEmpty
         ? totalRevenue / revenueOrders.length
         : 0.0;
+    final now = DateTime.now();
+    final monthlyStats = List.generate(6, (index) {
+      final month = DateTime(now.year, now.month - (5 - index));
+      final monthOrders = revenueOrders.where((order) {
+        final createdAt = DateTime.tryParse(
+          order['created_at']?.toString() ?? '',
+        )?.toLocal();
+        return createdAt != null &&
+            createdAt.year == month.year &&
+            createdAt.month == month.month;
+      }).toList();
+      final revenue = monthOrders.fold<double>(
+        0,
+        (sum, order) => sum + ((order['total'] as num?)?.toDouble() ?? 0),
+      );
+      return (month: month, orderCount: monthOrders.length, revenue: revenue);
+    });
+    final maxMonthlyRevenue = monthlyStats.fold<double>(
+      0,
+      (maxValue, stat) => stat.revenue > maxValue ? stat.revenue : maxValue,
+    );
+    final monthNamesEn = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    final monthNamesAr = [
+      '\u064A\u0646\u0627\u064A\u0631',
+      '\u0641\u0628\u0631\u0627\u064A\u0631',
+      '\u0645\u0627\u0631\u0633',
+      '\u0623\u0628\u0631\u064A\u0644',
+      '\u0645\u0627\u064A\u0648',
+      '\u064A\u0648\u0646\u064A\u0648',
+      '\u064A\u0648\u0644\u064A\u0648',
+      '\u0623\u063A\u0633\u0637\u0633',
+      '\u0633\u0628\u062A\u0645\u0628\u0631',
+      '\u0623\u0643\u062A\u0648\u0628\u0631',
+      '\u0646\u0648\u0641\u0645\u0628\u0631',
+      '\u062F\u064A\u0633\u0645\u0628\u0631',
+    ];
     final userCount = _supabaseProfiles.length;
     final reviewRatings = _supabaseReviews
         .map((row) => (row['rating'] as num?)?.toDouble())
@@ -482,6 +552,139 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
                         fontWeight: FontWeight.bold,
                         fontSize: 12,
                       ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          Card(
+            margin: EdgeInsets.zero,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.bar_chart_rounded, color: primary),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          loc.isArabic
+                              ? '\u0625\u062D\u0635\u0627\u0626\u064A\u0627\u062A \u0634\u0647\u0631\u064A\u0629'
+                              : 'Monthly statistics',
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        loc.isArabic
+                            ? '\u0622\u062E\u0631 6 \u0623\u0634\u0647\u0631'
+                            : 'Last 6 months',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '${monthlyStats.last.revenue.toStringAsFixed(0)} ${loc.translate('sar')}',
+                          style: TextStyle(
+                            color: primary,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        '${monthlyStats.last.orderCount} ${loc.isArabic ? '\u0637\u0644\u0628' : 'orders'}',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  SizedBox(
+                    height: 142,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        for (final stat in monthlyStats)
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 3,
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      stat.revenue.toStringAsFixed(0),
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        color:
+                                            theme.colorScheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 5),
+                                  Container(
+                                    width: double.infinity,
+                                    height: maxMonthlyRevenue == 0
+                                        ? 4
+                                        : 76 * stat.revenue / maxMonthlyRevenue,
+                                    decoration: BoxDecoration(
+                                      color:
+                                          stat.month.month == now.month &&
+                                              stat.month.year == now.year
+                                          ? primary
+                                          : primary.withAlpha(110),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    loc.isArabic
+                                        ? monthNamesAr[stat.month.month - 1]
+                                        : monthNamesEn[stat.month.month - 1],
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 9,
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                  Text(
+                                    '${stat.orderCount} ${loc.isArabic ? '\u0637\u0644\u0628' : 'orders'}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 8,
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 ],
@@ -1641,16 +1844,16 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
   // ==========================================
   Widget _buildUsersTab(ThemeData theme, AppLocalizations loc, Color primary) {
     final displayUsers = _supabaseProfiles.map((p) {
+      final roleName = p['role']?.toString().toLowerCase();
+      final roles = UserRole.values.where((value) => value.name == roleName);
       return UserModel(
         id: p['id']?.toString() ?? '',
         name: p['name']?.toString() ?? 'مستخدم',
         email: p['id']?.toString() ?? '—',
         phone: p['phone']?.toString() ?? '0500000000',
-        role: UserRole.customer,
+        role: roles.isEmpty ? UserRole.customer : roles.first,
         address: p['address']?.toString() ?? 'الرياض',
-        avatarUrl:
-            p['avatar_url']?.toString() ??
-            'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200',
+        avatarUrl: p['avatar_url']?.toString().trim() ?? '',
       );
     }).toList();
 
@@ -1762,22 +1965,48 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
                       color: theme.colorScheme.onSurface.withAlpha(150),
                     ),
                   ),
-                  trailing: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: primary.withAlpha(20),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      user.role.name.toUpperCase(),
-                      style: TextStyle(
-                        color: primary,
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                      ),
+                  trailing: PopupMenuButton<String>(
+                    onSelected: (action) =>
+                        _managePlatformUser(user.id, action, loc),
+                    itemBuilder: (context) {
+                      final profile = _supabaseProfiles.firstWhere(
+                        (row) => row['id']?.toString() == user.id,
+                      );
+                      final banned = profile['is_banned'] == true;
+                      return [
+                        PopupMenuItem(
+                          value: 'role',
+                          child: Text(
+                            loc.isArabic
+                                ? '\u062A\u063A\u064A\u064A\u0631 \u0627\u0644\u062F\u0648\u0631'
+                                : 'Change role',
+                          ),
+                        ),
+                        PopupMenuItem(
+                          value: banned ? 'unban' : 'ban',
+                          child: Text(
+                            banned
+                                ? (loc.isArabic
+                                      ? '\u0625\u0644\u063A\u0627\u0621 \u0627\u0644\u062D\u0638\u0631'
+                                      : 'Unban')
+                                : (loc.isArabic ? '\u062D\u0638\u0631' : 'Ban'),
+                          ),
+                        ),
+                      ];
+                    },
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          loc.isArabic ? user.role.titleAr : user.role.titleEn,
+                          style: TextStyle(
+                            color: primary,
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const Icon(Icons.more_vert),
+                      ],
                     ),
                   ),
                 ),
@@ -1786,6 +2015,268 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
           ),
         ),
       ],
+    );
+  }
+
+  Future<void> _managePlatformUser(
+    String userId,
+    String action,
+    AppLocalizations loc,
+  ) async {
+    final profile = _supabaseProfiles.firstWhere(
+      (row) => row['id']?.toString() == userId,
+    );
+    String? role;
+    if (action == 'role') {
+      role = await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => SimpleDialog(
+          title: Text(
+            loc.isArabic
+                ? '\u0627\u062E\u062A\u0631 \u0635\u0644\u0627\u062D\u064A\u0629 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645'
+                : 'Choose account role',
+          ),
+          children: UserRole.values
+              .map(
+                (item) => SimpleDialogOption(
+                  onPressed: () => Navigator.pop(dialogContext, item.name),
+                  child: Text(loc.isArabic ? item.titleAr : item.titleEn),
+                ),
+              )
+              .toList(),
+        ),
+      );
+      if (role == null) return;
+    }
+
+    final saved = await SupabaseService().updateManagedUser(
+      userId: userId,
+      isBanned: action == 'ban'
+          ? true
+          : action == 'unban'
+          ? false
+          : profile['is_banned'] == true,
+      role: role,
+    );
+    if (!mounted) return;
+    if (saved) await _loadSupabaseAdminData();
+    if (!mounted) return;
+
+    final successMessage = action == 'role'
+        ? (loc.isArabic
+              ? '\u062A\u0645 \u062A\u062D\u062F\u064A\u062B \u0635\u0644\u0627\u062D\u064A\u0629 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645'
+              : 'User role updated')
+        : action == 'unban'
+        ? (loc.isArabic
+              ? '\u062A\u0645 \u0625\u0644\u063A\u0627\u0621 \u0627\u0644\u062D\u0638\u0631 \u0639\u0646 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645'
+              : 'User unbanned')
+        : (loc.isArabic
+              ? '\u062A\u0645 \u062D\u0638\u0631 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645'
+              : 'User banned');
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          saved
+              ? successMessage
+              : (loc.isArabic
+                    ? '\u062A\u0639\u0630\u0631 \u062A\u062D\u062F\u064A\u062B \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645'
+                    : 'Could not update user'),
+          style: const TextStyle(color: Colors.white),
+        ),
+        backgroundColor: saved ? Colors.green.shade700 : Colors.red,
+      ),
+    );
+  }
+
+  Widget _buildSupportInboxTab(
+    ThemeData theme,
+    AppLocalizations loc,
+    Color primary,
+  ) {
+    if (_supportTickets.isEmpty) {
+      return Center(
+        child: Text(
+          loc.isArabic
+              ? '\u0644\u0627 \u062A\u0648\u062C\u062F \u0631\u0633\u0627\u0626\u0644 \u062F\u0639\u0645 \u062D\u0627\u0644\u064A\u0627\u064B'
+              : 'No support requests yet',
+          style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+        ),
+      );
+    }
+
+    return RefreshIndicator(
+      onRefresh: _loadSupabaseAdminData,
+      child: ListView.separated(
+        padding: const EdgeInsets.all(16),
+        itemCount: _supportTickets.length,
+        separatorBuilder: (_, __) => const SizedBox(height: 10),
+        itemBuilder: (context, index) {
+          final ticket = _supportTickets[index];
+          final replied = (ticket['admin_reply']?.toString() ?? '').isNotEmpty;
+          final subject = _supportSubjectLabel(
+            ticket['subject']?.toString() ?? '',
+            loc.isArabic,
+          );
+          return Card(
+            child: ListTile(
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 8,
+              ),
+              title: Text(
+                ticket['user_name']?.toString() ??
+                    (loc.isArabic ? '\u0639\u0645\u064A\u0644' : 'Customer'),
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              subtitle: Padding(
+                padding: const EdgeInsets.only(top: 5),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(ticket['user_email']?.toString() ?? ''),
+                    const SizedBox(height: 4),
+                    Text(
+                      '$subject: ${ticket['message']?.toString() ?? ''}',
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      replied
+                          ? (loc.isArabic
+                                ? '\u062A\u0645 \u0627\u0644\u0631\u062F'
+                                : 'Replied')
+                          : (loc.isArabic
+                                ? '\u0628\u0627\u0646\u062A\u0638\u0627\u0631 \u0627\u0644\u0631\u062F'
+                                : 'Awaiting reply'),
+                      style: TextStyle(
+                        color: replied ? Colors.green : Colors.orange.shade800,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              trailing: Icon(Icons.reply_rounded, color: primary),
+              onTap: () => _replyToSupportTicket(ticket, subject, loc),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  String _supportSubjectLabel(String subject, bool isArabic) {
+    return switch (subject) {
+      'order_inquiry' =>
+        isArabic
+            ? '\u0627\u0633\u062A\u0641\u0633\u0627\u0631 \u0639\u0646 \u0637\u0644\u0628'
+            : 'Order inquiry',
+      'product_inquiry' =>
+        isArabic
+            ? '\u0627\u0633\u062A\u0641\u0633\u0627\u0631 \u0639\u0646 \u0645\u0646\u062A\u062C'
+            : 'Product inquiry',
+      'delivery_inquiry' =>
+        isArabic
+            ? '\u0627\u0633\u062A\u0641\u0633\u0627\u0631 \u0639\u0646 \u0627\u0644\u062A\u0648\u0635\u064A\u0644'
+            : 'Delivery inquiry',
+      'feedback' =>
+        isArabic
+            ? '\u0634\u0643\u0648\u0649 \u0623\u0648 \u0627\u0642\u062A\u0631\u0627\u062D'
+            : 'Feedback / complaint',
+      _ => subject,
+    };
+  }
+
+  Future<void> _replyToSupportTicket(
+    Map<String, dynamic> ticket,
+    String subject,
+    AppLocalizations loc,
+  ) async {
+    final replyController = TextEditingController(
+      text: ticket['admin_reply']?.toString() ?? '',
+    );
+    final shouldSend = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(
+          loc.isArabic
+              ? '\u0631\u062F \u0639\u0644\u0649 \u0637\u0644\u0628 \u0627\u0644\u062F\u0639\u0645'
+              : 'Reply to support request',
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${ticket['user_name'] ?? ''} · $subject',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              Text(ticket['message']?.toString() ?? ''),
+              const SizedBox(height: 16),
+              TextField(
+                controller: replyController,
+                minLines: 3,
+                maxLines: 6,
+                decoration: InputDecoration(
+                  labelText: loc.isArabic
+                      ? '\u0631\u062F \u0641\u0631\u064A\u0642 \u0627\u0644\u062F\u0639\u0645'
+                      : 'Your reply',
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(
+              loc.isArabic ? '\u0625\u0644\u063A\u0627\u0621' : 'Cancel',
+            ),
+          ),
+          FilledButton.icon(
+            onPressed: () {
+              if (replyController.text.trim().isNotEmpty) {
+                Navigator.pop(dialogContext, true);
+              }
+            },
+            icon: const Icon(Icons.send_rounded),
+            label: Text(
+              loc.isArabic ? '\u0625\u0631\u0633\u0627\u0644' : 'Send',
+            ),
+          ),
+        ],
+      ),
+    );
+    final reply = replyController.text.trim();
+    replyController.dispose();
+    if (shouldSend != true || reply.isEmpty) return;
+
+    final saved = await SupabaseService().replyToSupportTicket(
+      ticketId: ticket['id'].toString(),
+      reply: reply,
+    );
+    if (!mounted) return;
+    if (saved) await _loadSupabaseAdminData();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          saved
+              ? (loc.isArabic
+                    ? '\u062A\u0645 \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0631\u062F'
+                    : 'Reply sent successfully.')
+              : (loc.isArabic
+                    ? '\u062A\u0639\u0630\u0631 \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0631\u062F'
+                    : 'Could not send the reply.'),
+          style: const TextStyle(color: Colors.white),
+        ),
+        backgroundColor: saved ? Colors.green.shade700 : Colors.red,
+      ),
     );
   }
 
@@ -2470,6 +2961,58 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
                   Icons.location_on_outlined,
                 ),
               ),
+              const SizedBox(height: 24),
+              sectionHeading(
+                Icons.receipt_long_outlined,
+                isArabic
+                    ? '\u0631\u0633\u0648\u0645 \u0627\u0644\u0637\u0644\u0628'
+                    : 'Order charges',
+                isArabic
+                    ? '\u062D\u062F\u062F \u0631\u0633\u0648\u0645 \u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0648\u0646\u0633\u0628\u0629 \u0636\u0631\u064A\u0628\u0629 \u0627\u0644\u0642\u064A\u0645\u0629 \u0627\u0644\u0645\u0636\u0627\u0641\u0629.'
+                    : 'Set the delivery fee and VAT applied to customer orders.',
+              ),
+              responsivePair(
+                TextFormField(
+                  controller: _deliveryFeeCtrl,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: decoration(
+                    isArabic
+                        ? '\u0631\u0633\u0648\u0645 \u0627\u0644\u062A\u0648\u0635\u064A\u0644 (\u062C\u0646\u064A\u0647)'
+                        : 'Delivery fee (EGP)',
+                    Icons.local_shipping_outlined,
+                  ),
+                  validator: (value) {
+                    final amount = double.tryParse(value?.trim() ?? '');
+                    return amount == null || amount < 0
+                        ? (isArabic
+                              ? '\u0623\u062F\u062E\u0644 \u0645\u0628\u0644\u063A\u0627\u064B \u0635\u062D\u064A\u062D\u0627\u064B'
+                              : 'Enter a valid non-negative amount')
+                        : null;
+                  },
+                ),
+                TextFormField(
+                  controller: _vatPercentageCtrl,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: decoration(
+                    isArabic
+                        ? '\u0646\u0633\u0628\u0629 \u0636\u0631\u064A\u0628\u0629 \u0627\u0644\u0642\u064A\u0645\u0629 \u0627\u0644\u0645\u0636\u0627\u0641\u0629 (%)'
+                        : 'VAT percentage (%)',
+                    Icons.percent_rounded,
+                  ),
+                  validator: (value) {
+                    final amount = double.tryParse(value?.trim() ?? '');
+                    return amount == null || amount < 0 || amount > 100
+                        ? (isArabic
+                              ? '\u0623\u062F\u062E\u0644 \u0646\u0633\u0628\u0629 \u0628\u064A\u0646 0 \u0648100'
+                              : 'Enter a percentage from 0 to 100')
+                        : null;
+                  },
+                ),
+              ),
               const SizedBox(height: 20),
               SizedBox(
                 width: double.infinity,
@@ -2498,8 +3041,27 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
                             whatsappNumber: _whatsappCtrl.text.trim(),
                             email: _emailCtrl.text.trim(),
                             addressAr: _addressCtrl.text.trim(),
+                            deliveryFee: double.parse(
+                              _deliveryFeeCtrl.text.trim(),
+                            ),
+                            vatPercentage: double.parse(
+                              _vatPercentageCtrl.text.trim(),
+                            ),
                           );
                           if (!mounted) return;
+                          if (saved) {
+                            Provider.of<CartViewModel>(
+                              context,
+                              listen: false,
+                            ).setStorePricing(
+                              deliveryFee: double.parse(
+                                _deliveryFeeCtrl.text.trim(),
+                              ),
+                              vatPercentage: double.parse(
+                                _vatPercentageCtrl.text.trim(),
+                              ),
+                            );
+                          }
                           setState(() => _isSavingBrandSettings = false);
                           final message = saved
                               ? (isArabic

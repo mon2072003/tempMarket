@@ -35,7 +35,10 @@ class _CartViewState extends State<CartView> {
     if (cartVM.isEmpty) {
       return Scaffold(
         appBar: AppBar(
-          title: Text(loc.translate('cart'), style: const TextStyle(fontWeight: FontWeight.bold)),
+          title: Text(
+            loc.translate('cart'),
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
         ),
         body: Center(
           child: Padding(
@@ -59,7 +62,10 @@ class _CartViewState extends State<CartView> {
                 Text(
                   loc.translate('empty_cart'),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 10),
                 Text(
@@ -123,7 +129,10 @@ class _CartViewState extends State<CartView> {
                               fit: BoxFit.cover,
                               errorBuilder: (_, __, ___) => Container(
                                 color: primary.withAlpha(25),
-                                child: Icon(Icons.inventory_2_outlined, color: primary),
+                                child: Icon(
+                                  Icons.inventory_2_outlined,
+                                  color: primary,
+                                ),
                               ),
                             ),
                           ),
@@ -149,7 +158,9 @@ class _CartViewState extends State<CartView> {
                                 '${item.product.price.toStringAsFixed(0)} ${loc.translate('sar')} / ${item.product.localizedUnit(loc.isArabic)}',
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: theme.colorScheme.onSurface.withAlpha(140),
+                                  color: theme.colorScheme.onSurface.withAlpha(
+                                    140,
+                                  ),
                                 ),
                               ),
                               const SizedBox(height: 6),
@@ -171,7 +182,8 @@ class _CartViewState extends State<CartView> {
                             Row(
                               children: [
                                 InkWell(
-                                  onTap: () => cartVM.decrementQuantity(item.product.id),
+                                  onTap: () =>
+                                      cartVM.decrementQuantity(item.product.id),
                                   borderRadius: BorderRadius.circular(8),
                                   child: Container(
                                     padding: const EdgeInsets.all(6),
@@ -179,14 +191,17 @@ class _CartViewState extends State<CartView> {
                                       color: theme.colorScheme.surface,
                                       borderRadius: BorderRadius.circular(8),
                                       border: Border.all(
-                                        color: theme.colorScheme.outlineVariant.withAlpha(80),
+                                        color: theme.colorScheme.outlineVariant
+                                            .withAlpha(80),
                                       ),
                                     ),
                                     child: const Icon(Icons.remove, size: 14),
                                   ),
                                 ),
                                 Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                  ),
                                   child: Text(
                                     '${item.quantity}',
                                     style: const TextStyle(
@@ -196,7 +211,8 @@ class _CartViewState extends State<CartView> {
                                   ),
                                 ),
                                 InkWell(
-                                  onTap: () => cartVM.incrementQuantity(item.product.id),
+                                  onTap: () =>
+                                      cartVM.incrementQuantity(item.product.id),
                                   borderRadius: BorderRadius.circular(8),
                                   child: Container(
                                     padding: const EdgeInsets.all(6),
@@ -204,7 +220,11 @@ class _CartViewState extends State<CartView> {
                                       color: primary,
                                       borderRadius: BorderRadius.circular(8),
                                     ),
-                                    child: const Icon(Icons.add, size: 14, color: Colors.white),
+                                    child: const Icon(
+                                      Icons.add,
+                                      size: 14,
+                                      color: Colors.white,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -232,41 +252,62 @@ class _CartViewState extends State<CartView> {
                         decoration: InputDecoration(
                           hintText: loc.translate('coupon_code'),
                           isDense: true,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                          prefixIcon: const Icon(Icons.local_offer_outlined, size: 20),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 12,
+                          ),
+                          prefixIcon: const Icon(
+                            Icons.local_offer_outlined,
+                            size: 20,
+                          ),
                         ),
                       ),
                     ),
                     const SizedBox(width: 8),
                     ElevatedButton(
-                      onPressed: _isApplyingCoupon ? null : () async {
-                        setState(() => _isApplyingCoupon = true);
-                        final applied = await cartVM.applyCoupon(_couponController.text);
-                        if (!mounted) return;
-                        setState(() => _isApplyingCoupon = false);
-                        if (applied) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                loc.isArabic ? 'تم تطبيق كود الخصم بنجاح!' : 'Coupon applied!',
-                              ),
-                            ),
-                          );
-                        } else {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                loc.isArabic ? 'رمز الخصم غير صالح أو منتهي الصلاحية.' : 'Invalid or expired promo code.',
-                              ),
-                            ),
-                          );
-                        }
-                      },
+                      onPressed: _isApplyingCoupon
+                          ? null
+                          : () async {
+                              setState(() => _isApplyingCoupon = true);
+                              final applied = await cartVM.applyCoupon(
+                                _couponController.text,
+                              );
+                              if (!mounted) return;
+                              setState(() => _isApplyingCoupon = false);
+                              if (applied) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      loc.isArabic
+                                          ? 'تم تطبيق كود الخصم بنجاح!'
+                                          : 'Coupon applied!',
+                                    ),
+                                  ),
+                                );
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      loc.isArabic
+                                          ? 'رمز الخصم غير صالح أو منتهي الصلاحية.'
+                                          : 'Invalid or expired promo code.',
+                                    ),
+                                  ),
+                                );
+                              }
+                            },
                       style: ElevatedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 12,
+                        ),
                       ),
                       child: _isApplyingCoupon
-                          ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
                           : Text(loc.translate('apply_coupon')),
                     ),
                   ],
@@ -298,7 +339,7 @@ class _CartViewState extends State<CartView> {
                       const SizedBox(height: 10),
                     ],
                     _buildSummaryRow(
-                      loc.translate('tax'),
+                      ' (%)',
                       '${cartVM.taxAmount.toStringAsFixed(2)} ${loc.translate('sar')}',
                       theme,
                     ),
@@ -309,7 +350,9 @@ class _CartViewState extends State<CartView> {
                           ? loc.translate('free_delivery')
                           : '${cartVM.deliveryFee.toStringAsFixed(2)} ${loc.translate('sar')}',
                       theme,
-                      color: cartVM.deliveryFee == 0 ? const Color(0xFF10B981) : null,
+                      color: cartVM.deliveryFee == 0
+                          ? const Color(0xFF10B981)
+                          : null,
                     ),
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 12),
@@ -340,13 +383,22 @@ class _CartViewState extends State<CartView> {
                       children: [
                         Row(
                           children: [
-                            Icon(Icons.location_on_rounded, color: primary, size: 20),
+                            Icon(
+                              Icons.location_on_rounded,
+                              color: primary,
+                              size: 20,
+                            ),
                             const SizedBox(width: 8),
                             Text(
-                              loc.isArabic ? 'عنوان التوصيل (خريطة جوجل / GPS)' : 'Delivery Address (Map / GPS)',
+                              loc.isArabic
+                                  ? 'عنوان التوصيل (خريطة جوجل / GPS)'
+                                  : 'Delivery Address (Map / GPS)',
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                              ),
                             ),
                           ],
                         ),
@@ -360,7 +412,10 @@ class _CartViewState extends State<CartView> {
                               setState(() => _deliveryAddress = chosen);
                             }
                           },
-                          icon: const Icon(Icons.edit_location_rounded, size: 16),
+                          icon: const Icon(
+                            Icons.edit_location_rounded,
+                            size: 16,
+                          ),
                           label: Text(loc.isArabic ? 'تغيير' : 'Change'),
                         ),
                       ],
@@ -370,13 +425,19 @@ class _CartViewState extends State<CartView> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: theme.colorScheme.surfaceContainerHighest.withAlpha(50),
+                        color: theme.colorScheme.surfaceContainerHighest
+                            .withAlpha(50),
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: theme.colorScheme.outline.withAlpha(30)),
+                        border: Border.all(
+                          color: theme.colorScheme.outline.withAlpha(30),
+                        ),
                       ),
                       child: Text(
                         _deliveryAddress,
-                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
                   ],
@@ -394,50 +455,66 @@ class _CartViewState extends State<CartView> {
                 onPressed: _isSubmitting
                     ? null
                     : () async {
-                  setState(() => _isSubmitting = true);
-                  final ordersVM = Provider.of<OrdersViewModel>(context, listen: false);
+                        setState(() => _isSubmitting = true);
+                        final ordersVM = Provider.of<OrdersViewModel>(
+                          context,
+                          listen: false,
+                        );
 
-                  final newOrder = await ordersVM.placeOrder(
-                    items: cartVM.items,
-                    subtotal: cartVM.subtotal,
-                    tax: cartVM.taxAmount,
-                    deliveryFee: cartVM.deliveryFee,
-                    discount: cartVM.discountAmount,
-                    total: cartVM.grandTotal,
-                    address: _deliveryAddress,
-                    paymentMethod: 'دفع إلكتروني (بطاقة مدى)',
-                  );
+                        final newOrder = await ordersVM.placeOrder(
+                          items: cartVM.items,
+                          subtotal: cartVM.subtotal,
+                          tax: cartVM.taxAmount,
+                          deliveryFee: cartVM.deliveryFee,
+                          discount: cartVM.discountAmount,
+                          total: cartVM.grandTotal,
+                          address: _deliveryAddress,
+                          paymentMethod: 'دفع إلكتروني (بطاقة مدى)',
+                        );
 
-                  if (!context.mounted) return;
-                  if (newOrder == null) {
-                    setState(() => _isSubmitting = false);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(ordersVM.errorMessage ?? 'Payment could not be completed.'),
-                        backgroundColor: Colors.red,
-                      ),
-                    );
-                    return;
-                  }
-                  cartVM.clearCart();
-                  await Provider.of<ProductsViewModel>(context, listen: false)
-                      .loadProductsFromSupabase();
-                  if (!context.mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Order completed successfully.')),
-                  );
-                  Navigator.pop(context);
-                },
+                        if (!context.mounted) return;
+                        if (newOrder == null) {
+                          setState(() => _isSubmitting = false);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                ordersVM.errorMessage ??
+                                    'Payment could not be completed.',
+                              ),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                          return;
+                        }
+                        cartVM.clearCart();
+                        await Provider.of<ProductsViewModel>(
+                          context,
+                          listen: false,
+                        ).loadProductsFromSupabase();
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Order completed successfully.'),
+                          ),
+                        );
+                        Navigator.pop(context);
+                      },
                 icon: const Icon(Icons.arrow_forward_rounded),
                 label: _isSubmitting
                     ? const SizedBox(
                         width: 22,
                         height: 22,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
                       )
                     : Text(
                         loc.translate('checkout'),
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
               ),
             ),
@@ -467,7 +544,9 @@ class _CartViewState extends State<CartView> {
             style: TextStyle(
               fontSize: fontSize,
               fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-              color: color ?? theme.colorScheme.onSurface.withAlpha(isBold ? 255 : 180),
+              color:
+                  color ??
+                  theme.colorScheme.onSurface.withAlpha(isBold ? 255 : 180),
             ),
           ),
         ),
@@ -480,7 +559,11 @@ class _CartViewState extends State<CartView> {
             style: TextStyle(
               fontSize: fontSize,
               fontWeight: isBold ? FontWeight.w900 : FontWeight.w600,
-              color: color ?? (isBold ? theme.colorScheme.primary : theme.colorScheme.onSurface),
+              color:
+                  color ??
+                  (isBold
+                      ? theme.colorScheme.primary
+                      : theme.colorScheme.onSurface),
             ),
           ),
         ),

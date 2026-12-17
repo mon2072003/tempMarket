@@ -39,9 +39,7 @@ class _RegisterViewState extends State<RegisterView> {
     final primary = theme.colorScheme.primary;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(loc.translate('register')),
-      ),
+      appBar: AppBar(title: Text(loc.translate('register'))),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
@@ -50,6 +48,19 @@ class _RegisterViewState extends State<RegisterView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                Center(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: Image.asset(
+                      'assets/branding/temp_market_icon.png',
+                      width: 80,
+                      height: 80,
+                      fit: BoxFit.cover,
+                      semanticLabel: 'tempMarket',
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
                 Text(
                   loc.isArabic ? 'إنشاء حساب جديد' : 'Create New Account',
                   style: const TextStyle(
@@ -72,7 +83,9 @@ class _RegisterViewState extends State<RegisterView> {
                 // Name
                 CustomTextField(
                   label: loc.translate('name'),
-                  hint: loc.isArabic ? 'الاسم الثلاثي أو اسم المنشأة' : 'Full Name or Company',
+                  hint: loc.isArabic
+                      ? 'الاسم الثلاثي أو اسم المنشأة'
+                      : 'Full Name or Company',
                   prefixIcon: Icons.person_outline_rounded,
                   controller: _nameController,
                   validator: (v) =>
@@ -111,8 +124,9 @@ class _RegisterViewState extends State<RegisterView> {
                   prefixIcon: Icons.lock_outline_rounded,
                   controller: _passwordController,
                   isPassword: true,
-                  validator: (v) =>
-                      (v == null || v.length < 6) ? 'كلمة المرور يجب ألا تقل عن 6 خانات' : null,
+                  validator: (v) => (v == null || v.length < 6)
+                      ? 'كلمة المرور يجب ألا تقل عن 6 خانات'
+                      : null,
                 ),
                 const SizedBox(height: 16),
 

@@ -47,6 +47,8 @@ class BrandConfig {
   final String email;
   final String addressAr;
   final String addressEn;
+  final double deliveryFee;
+  final double vatPercentage;
 
   const BrandConfig({
     required this.brandId,
@@ -63,6 +65,8 @@ class BrandConfig {
     required this.email,
     required this.addressAr,
     required this.addressEn,
+    this.deliveryFee = 15.0,
+    this.vatPercentage = 15.0,
   });
 
   Map<String, dynamic> toJson() => {
@@ -80,6 +84,8 @@ class BrandConfig {
     'email': email,
     'address_ar': addressAr,
     'address_en': addressEn,
+    'delivery_fee': deliveryFee,
+    'vat_percentage': vatPercentage,
   };
 
   factory BrandConfig.fromJson(Map<String, dynamic> json) {
@@ -111,6 +117,8 @@ class BrandConfig {
       email: json['email']?.toString() ?? '',
       addressAr: json['address_ar']?.toString() ?? '',
       addressEn: json['address_en']?.toString() ?? '',
+      deliveryFee: (json['delivery_fee'] as num?)?.toDouble() ?? 15.0,
+      vatPercentage: (json['vat_percentage'] as num?)?.toDouble() ?? 15.0,
     );
   }
 
@@ -146,6 +154,8 @@ class BrandConfig {
     String? email,
     String? addressAr,
     String? addressEn,
+    double? deliveryFee,
+    double? vatPercentage,
   }) {
     return BrandConfig(
       brandId: brandId ?? this.brandId,
@@ -162,6 +172,8 @@ class BrandConfig {
       email: email ?? this.email,
       addressAr: addressAr ?? this.addressAr,
       addressEn: addressEn ?? this.addressEn,
+      deliveryFee: deliveryFee ?? this.deliveryFee,
+      vatPercentage: vatPercentage ?? this.vatPercentage,
     );
   }
 

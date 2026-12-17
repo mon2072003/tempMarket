@@ -1,6 +1,5 @@
 enum UserRole {
   customer('عميل', 'Customer'),
-  vendor('تاجر / مورد', 'Vendor / Supplier'),
   admin('مدير النظام', 'Platform Admin');
 
   final String titleAr;

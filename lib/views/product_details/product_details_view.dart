@@ -6,6 +6,7 @@ import '../../viewmodels/cart_viewmodel.dart';
 import '../../viewmodels/products_viewmodel.dart';
 import '../../viewmodels/auth_viewmodel.dart';
 import '../../core/localization/app_localizations.dart';
+import '../../core/services/supabase_service.dart';
 
 class ProductDetailsView extends StatefulWidget {
   final ProductModel product;
@@ -24,8 +25,10 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<ProductsViewModel>(context, listen: false)
-          .loadReviewsForProduct(widget.product.id);
+      Provider.of<ProductsViewModel>(
+        context,
+        listen: false,
+      ).loadReviewsForProduct(widget.product.id);
     });
   }
 
@@ -37,7 +40,8 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
 
     // Listen to ProductsViewModel to get real-time updated product (e.g. newly added reviews)
     final productsVM = Provider.of<ProductsViewModel>(context);
-    final liveProduct = productsVM.findProductById(widget.product.id) ??
+    final liveProduct =
+        productsVM.findProductById(widget.product.id) ??
         widget.product.copyWith(rating: 0, reviewCount: 0, reviews: const []);
     final reviewCountsByStar = <int, int>{
       for (var stars = 1; stars <= 5; stars++)
@@ -58,7 +62,9 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(loc.isArabic ? 'تم نسخ رابط المنتج' : 'Product link copied'),
+                  content: Text(
+                    loc.isArabic ? 'تم نسخ رابط المنتج' : 'Product link copied',
+                  ),
                 ),
               );
             },
@@ -88,7 +94,11 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
                         fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) => Container(
                           color: primary.withAlpha(25),
-                          child: Icon(Icons.inventory_2_outlined, size: 64, color: primary),
+                          child: Icon(
+                            Icons.inventory_2_outlined,
+                            size: 64,
+                            color: primary,
+                          ),
                         ),
                       );
                     },
@@ -100,7 +110,10 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
                       top: 16,
                       right: 16,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
                           color: const Color(0xFFEF4444),
                           borderRadius: BorderRadius.circular(10),
@@ -168,10 +181,11 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
                           : const Color(0xFFEF4444).withAlpha(14),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                        color: (liveProduct.inStock
-                                ? const Color(0xFF10B981)
-                                : const Color(0xFFEF4444))
-                            .withAlpha(90),
+                        color:
+                            (liveProduct.inStock
+                                    ? const Color(0xFF10B981)
+                                    : const Color(0xFFEF4444))
+                                .withAlpha(90),
                       ),
                     ),
                     child: Row(
@@ -188,7 +202,9 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                loc.isArabic ? 'الكمية المتاحة' : 'Available quantity',
+                                loc.isArabic
+                                    ? 'الكمية المتاحة'
+                                    : 'Available quantity',
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: theme.colorScheme.onSurfaceVariant,
@@ -198,7 +214,9 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
                               Text(
                                 liveProduct.inStock
                                     ? '${liveProduct.stockCount} ${liveProduct.localizedUnit(loc.isArabic)}'
-                                    : (loc.isArabic ? '0 (نفد المخزون)' : '0 (out of stock)'),
+                                    : (loc.isArabic
+                                          ? '0 (نفد المخزون)'
+                                          : '0 (out of stock)'),
                                 style: TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.bold,
@@ -211,12 +229,16 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
                           ),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 5,
+                          ),
                           decoration: BoxDecoration(
-                            color: (liveProduct.inStock
-                                    ? const Color(0xFF10B981)
-                                    : const Color(0xFFEF4444))
-                                .withAlpha(24),
+                            color:
+                                (liveProduct.inStock
+                                        ? const Color(0xFF10B981)
+                                        : const Color(0xFFEF4444))
+                                    .withAlpha(24),
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Text(
@@ -234,7 +256,8 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
                         ),
                       ],
                     ),
-                  ),                  const SizedBox(height: 14),
+                  ),
+                  const SizedBox(height: 14),
 
                   // Product Title
                   Text(
@@ -290,7 +313,10 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
                   // Description
                   Text(
                     loc.translate('description'),
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -307,7 +333,10 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
                   if (liveProduct.localizedSpecs(loc.isArabic).isNotEmpty) ...[
                     Text(
                       loc.translate('specifications'),
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 10),
                     Container(
@@ -319,37 +348,47 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
                         ),
                       ),
                       child: Column(
-                        children: liveProduct.localizedSpecs(loc.isArabic).entries.map((entry) {
-                          return Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                            decoration: BoxDecoration(
-                              border: Border(
-                                bottom: BorderSide(
-                                  color: theme.colorScheme.outlineVariant.withAlpha(40),
+                        children: liveProduct
+                            .localizedSpecs(loc.isArabic)
+                            .entries
+                            .map((entry) {
+                              return Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 12,
                                 ),
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  entry.key,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    color: theme.colorScheme.onSurface.withAlpha(140),
+                                decoration: BoxDecoration(
+                                  border: Border(
+                                    bottom: BorderSide(
+                                      color: theme.colorScheme.outlineVariant
+                                          .withAlpha(40),
+                                    ),
                                   ),
                                 ),
-                                Text(
-                                  entry.value,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      entry.key,
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        color: theme.colorScheme.onSurface
+                                            .withAlpha(140),
+                                      ),
+                                    ),
+                                    Text(
+                                      entry.value,
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
-                          );
-                        }).toList(),
+                              );
+                            })
+                            .toList(),
                       ),
                     ),
                     const SizedBox(height: 24),
@@ -361,14 +400,19 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
                     children: [
                       Text(
                         loc.translate('quantity'),
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       Container(
                         decoration: BoxDecoration(
                           color: theme.cardTheme.color,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color: theme.colorScheme.outlineVariant.withAlpha(80),
+                            color: theme.colorScheme.outlineVariant.withAlpha(
+                              80,
+                            ),
                           ),
                         ),
                         child: Row(
@@ -382,7 +426,9 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
                               },
                             ),
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                              ),
                               child: Text(
                                 '$_quantity',
                                 style: const TextStyle(
@@ -412,14 +458,20 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
                     children: [
                       Expanded(
                         child: Text(
-                        loc.isArabic ? 'تقييمات وآراء العملاء' : 'Customer Reviews & Ratings',
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                          loc.isArabic
+                              ? 'تقييمات وآراء العملاء'
+                              : 'Customer Reviews & Ratings',
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       TextButton.icon(
-                        onPressed: () => _showAddReviewDialog(context, liveProduct),
+                        onPressed: () =>
+                            _showAddReviewDialog(context, liveProduct),
                         icon: const Icon(Icons.rate_review_outlined, size: 16),
                         style: TextButton.styleFrom(
                           visualDensity: VisualDensity.compact,
@@ -427,7 +479,10 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
                         ),
                         label: Text(
                           loc.isArabic ? 'أضف تقييمك' : 'Write Review',
-                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ],
@@ -513,7 +568,9 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 20),
                         child: Text(
-                          loc.isArabic ? 'كن أول من يكتب تقييماً لهذا المنتج!' : 'Be the first to review this product!',
+                          loc.isArabic
+                              ? 'كن أول من يكتب تقييماً لهذا المنتج!'
+                              : 'Be the first to review this product!',
                           style: TextStyle(
                             fontSize: 13,
                             color: theme.colorScheme.onSurface.withAlpha(130),
@@ -539,13 +596,16 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
                                   children: [
                                     CircleAvatar(
                                       radius: 18,
-                                      backgroundImage: NetworkImage(rev.userAvatar),
+                                      backgroundImage: NetworkImage(
+                                        rev.userAvatar,
+                                      ),
                                       backgroundColor: primary.withAlpha(20),
                                     ),
                                     const SizedBox(width: 10),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Row(
                                             children: [
@@ -559,22 +619,43 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
                                               if (rev.isVerifiedPurchase) ...[
                                                 const SizedBox(width: 6),
                                                 Container(
-                                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                        horizontal: 6,
+                                                        vertical: 2,
+                                                      ),
                                                   decoration: BoxDecoration(
-                                                    color: const Color(0xFF10B981).withAlpha(25),
-                                                    borderRadius: BorderRadius.circular(6),
+                                                    color: const Color(
+                                                      0xFF10B981,
+                                                    ).withAlpha(25),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          6,
+                                                        ),
                                                   ),
                                                   child: Row(
-                                                    mainAxisSize: MainAxisSize.min,
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
                                                     children: [
-                                                      const Icon(Icons.check, size: 10, color: Color(0xFF10B981)),
+                                                      const Icon(
+                                                        Icons.check,
+                                                        size: 10,
+                                                        color: Color(
+                                                          0xFF10B981,
+                                                        ),
+                                                      ),
                                                       const SizedBox(width: 2),
                                                       Text(
-                                                        loc.isArabic ? 'شراء مؤكد' : 'Verified',
+                                                        loc.isArabic
+                                                            ? 'شراء مؤكد'
+                                                            : 'Verified',
                                                         style: const TextStyle(
                                                           fontSize: 9,
-                                                          color: Color(0xFF10B981),
-                                                          fontWeight: FontWeight.bold,
+                                                          color: Color(
+                                                            0xFF10B981,
+                                                          ),
+                                                          fontWeight:
+                                                              FontWeight.bold,
                                                         ),
                                                       ),
                                                     ],
@@ -602,7 +683,8 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
                                       '${rev.date.month}/${rev.date.day}',
                                       style: TextStyle(
                                         fontSize: 11,
-                                        color: theme.colorScheme.onSurface.withAlpha(110),
+                                        color: theme.colorScheme.onSurface
+                                            .withAlpha(110),
                                       ),
                                     ),
                                   ],
@@ -613,7 +695,8 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
                                   style: TextStyle(
                                     fontSize: 13,
                                     height: 1.45,
-                                    color: theme.colorScheme.onSurface.withAlpha(190),
+                                    color: theme.colorScheme.onSurface
+                                        .withAlpha(190),
                                   ),
                                 ),
                               ],
@@ -623,7 +706,9 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
                       },
                     ),
 
-                  const SizedBox(height: 100), // Bottom padding for sticky button
+                  const SizedBox(
+                    height: 100,
+                  ), // Bottom padding for sticky button
                 ],
               ),
             ),
@@ -671,17 +756,33 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
                 child: Consumer<CartViewModel>(
                   builder: (context, cartVM, child) {
                     return ElevatedButton.icon(
-                      onPressed: () {
-                        cartVM.addToCart(liveProduct, quantity: _quantity);
+                      onPressed: () async {
+                        final added = await cartVM.addToCart(
+                          liveProduct,
+                          quantity: _quantity,
+                        );
+                        if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
-                              loc.isArabic ? 'تمت الإضافة إلى سلة المشتريات!' : 'Added to cart!',
+                              added
+                                  ? (loc.isArabic
+                                        ? '\u062a\u0645\u062a \u0627\u0644\u0625\u0636\u0627\u0641\u0629 \u0625\u0644\u0649 \u0627\u0644\u0633\u0644\u0629.'
+                                        : 'Added to cart!')
+                                  : (loc.isArabic
+                                        ? '\u0647\u0630\u0627 \u0627\u0644\u062d\u0633\u0627\u0628 \u0645\u062d\u0638\u0648\u0631 \u0645\u0646 \u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a \u0625\u0644\u0649 \u0627\u0644\u0633\u0644\u0629.'
+                                        : 'This account is banned from adding items to the cart.'),
+                              style: TextStyle(
+                                color: added ? null : Colors.white,
+                              ),
                             ),
-                            action: SnackBarAction(
-                              label: loc.translate('cart'),
-                              onPressed: () => Navigator.pop(context),
-                            ),
+                            backgroundColor: added ? null : Colors.red,
+                            action: added
+                                ? SnackBarAction(
+                                    label: loc.translate('cart'),
+                                    onPressed: () => Navigator.pop(context),
+                                  )
+                                : null,
                           ),
                         );
                       },
@@ -703,7 +804,10 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         children: [
-          Text('$stars ★', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
+          Text(
+            '$stars ★',
+            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
+          ),
           const SizedBox(width: 6),
           Expanded(
             child: ClipRRect(
@@ -712,14 +816,20 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
                 value: total == 0 ? 0 : count / total,
                 minHeight: 6,
                 backgroundColor: theme.colorScheme.onSurface.withAlpha(30),
-                valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFF59E0B)),
+                valueColor: const AlwaysStoppedAnimation<Color>(
+                  Color(0xFFF59E0B),
+                ),
               ),
             ),
           ),
           const SizedBox(width: 6),
           SizedBox(
             width: 24,
-            child: Text('$count', textAlign: TextAlign.end, style: const TextStyle(fontSize: 10)),
+            child: Text(
+              '$count',
+              textAlign: TextAlign.end,
+              style: const TextStyle(fontSize: 10),
+            ),
           ),
         ],
       ),
@@ -740,7 +850,11 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
       builder: (dialogCtx) => StatefulBuilder(
         builder: (ctx, setDialogState) {
           return AlertDialog(
-            title: Text(loc.isArabic ? 'تقييم المنتج وكتابة تعليق' : 'Rate & Review Product'),
+            title: Text(
+              loc.isArabic
+                  ? 'تقييم المنتج وكتابة تعليق'
+                  : 'Rate & Review Product',
+            ),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -749,7 +863,10 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
                     product.localizedName(loc.isArabic),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
                   ),
                   const SizedBox(height: 16),
 
@@ -776,7 +893,10 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
                   ),
                   Text(
                     '$selectedStars / 5.0',
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
                   ),
                   const SizedBox(height: 16),
 
@@ -803,20 +923,39 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
                   if (commentController.text.trim().isNotEmpty) {
                     final newReview = ReviewModel(
                       id: 'rev_${DateTime.now().millisecondsSinceEpoch}',
-                      userName: user?.name ?? (loc.isArabic ? 'عميل المنصة' : 'Verified Buyer'),
-                      userAvatar: user?.avatarUrl ?? 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100',
+                      userName:
+                          user?.name ??
+                          (loc.isArabic ? 'عميل المنصة' : 'Verified Buyer'),
+                      userAvatar:
+                          user?.avatarUrl ??
+                          'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100',
                       rating: selectedStars,
                       date: DateTime.now(),
                       comment: commentController.text.trim(),
                       isVerifiedPurchase: true,
                     );
 
-                    final saved = await productsVM.addReviewToProduct(product.id, newReview);
+                    final saved = await productsVM.addReviewToProduct(
+                      product.id,
+                      newReview,
+                    );
                     if (!context.mounted) return;
                     if (!saved) {
+                      final isBanned = await SupabaseService()
+                          .isCurrentUserBanned();
+                      if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text(loc.isArabic ? 'تعذر حفظ التقييم. حاول مرة أخرى.' : 'Could not save your review. Please try again.'),
+                          content: Text(
+                            isBanned
+                                ? (loc.isArabic
+                                      ? '\u0647\u0630\u0627 \u0627\u0644\u062d\u0633\u0627\u0628 \u0645\u062d\u0638\u0648\u0631 \u0645\u0646 \u0627\u0644\u062a\u0639\u0644\u064a\u0642 \u0639\u0644\u0649 \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a.'
+                                      : 'This account is banned from commenting on products.')
+                                : (loc.isArabic
+                                      ? '\u062a\u0639\u0630\u0631 \u062d\u0641\u0638 \u0627\u0644\u062a\u0642\u064a\u064a\u0645. \u062d\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649.'
+                                      : 'Could not save your review. Please try again.'),
+                            style: const TextStyle(color: Colors.white),
+                          ),
                           backgroundColor: Colors.red,
                         ),
                       );
