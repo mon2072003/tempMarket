@@ -47,7 +47,7 @@ jobs:
           tail -n 60 "$RUNNER_TEMP/pub-get.log" | tee -a "$GITHUB_STEP_SUMMARY"
           while IFS= read -r line; do
             printf '::error title=flutter pub get diagnostic::%s\n' "$line"
-          done < <(grep -vE '^[[:space:]]*(#[0-9]+|<asynchronous suspension>)' "$RUNNER_TEMP/pub-get.log" | tail -n 20)
+          done < <(grep -Ei '(^|[[:space:]])ERR[[:space:]]*:|Because|version solving failed|SocketException|Exception:|Error:|pub failed|Could not|Failed to|timed out|connection refused' "$RUNNER_TEMP/pub-get.log" | tail -n 20)
           exit 1
 
       - name: Build web release
