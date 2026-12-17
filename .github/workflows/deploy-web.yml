@@ -32,11 +32,22 @@ jobs:
         shell: bash
         run: |
           for attempt in 1 2 3; do
-            flutter pub get --verbose && exit 0
+            if flutter pub get --verbose > "$RUNNER_TEMP/pub-get.log" 2>&1; then
+              tail -n 20 "$RUNNER_TEMP/pub-get.log"
+              exit 0
+            else
+              result=$?
+            fi
+            echo "flutter pub get attempt $attempt failed with exit code $result"
             if [ "$attempt" -lt 3 ]; then
               sleep $((attempt * 5))
             fi
           done
+          echo "### flutter pub get diagnostics" >> "$GITHUB_STEP_SUMMARY"
+          tail -n 30 "$RUNNER_TEMP/pub-get.log" | tee -a "$GITHUB_STEP_SUMMARY"
+          while IFS= read -r line; do
+            printf '::error title=flutter pub get diagnostic::%s\n' "$line"
+          done < <(tail -n 20 "$RUNNER_TEMP/pub-get.log")
           exit 1
 
       - name: Build web release
