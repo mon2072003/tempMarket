@@ -11,6 +11,7 @@ import '../../core/services/media_service.dart';
 import 'widgets/category_chip.dart';
 import 'widgets/product_card.dart';
 import 'widgets/banner_slider.dart';
+import 'widgets/seasonal_festival_badge.dart';
 import '../notifications/notifications_view.dart';
 import '../admin/admin_dashboard_view.dart';
 
@@ -52,6 +53,8 @@ class HomeView extends StatelessWidget {
           ],
         ),
         actions: [
+          SeasonalFestivalBadge(isArabic: loc.isArabic),
+
           // Admin Dashboard Button
           if (authVM.currentUser?.role.name == 'admin') IconButton(
             tooltip: loc.isArabic ? 'لوحة إدارة المنصة والتقارير' : 'Admin & Reports',
