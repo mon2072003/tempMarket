@@ -35,11 +35,51 @@ class _MainNavigationViewState extends State<MainNavigationView> {
       const SettingsView(),
     ];
     if (_currentIndex >= screens.length) _currentIndex = 0;
+    final isWide = MediaQuery.sizeOf(context).width >= 900;
 
     return Scaffold(
-      body: IndexedStack(
-        index: _currentIndex,
-        children: screens,
+      body: Row(
+        children: [
+          if (isWide)
+            NavigationRail(
+              selectedIndex: _currentIndex,
+              onDestinationSelected: (index) => setState(() {
+                _currentIndex = index;
+              }),
+              labelType: NavigationRailLabelType.all,
+              destinations: [
+                NavigationRailDestination(
+                  icon: const Icon(Icons.home_outlined),
+                  selectedIcon: const Icon(Icons.home_rounded),
+                  label: Text(loc.translate('home')),
+                ),
+                NavigationRailDestination(
+                  icon: const Icon(Icons.receipt_long_outlined),
+                  selectedIcon: const Icon(Icons.receipt_long_rounded),
+                  label: Text(loc.isArabic ? 'طلباتي' : 'Orders'),
+                ),
+                if (authVM.isApprovedCourier)
+                  NavigationRailDestination(
+                    icon: const Icon(Icons.delivery_dining_outlined),
+                    selectedIcon: const Icon(Icons.delivery_dining_rounded),
+                    label: Text(loc.isArabic ? 'المندوب' : 'Courier'),
+                  ),
+                NavigationRailDestination(
+                  icon: const Icon(Icons.support_agent_outlined),
+                  selectedIcon: const Icon(Icons.support_agent_rounded),
+                  label: Text(loc.translate('support')),
+                ),
+                NavigationRailDestination(
+                  icon: const Icon(Icons.settings_outlined),
+                  selectedIcon: const Icon(Icons.settings_rounded),
+                  label: Text(loc.translate('settings')),
+                ),
+              ],
+            ),
+          Expanded(
+            child: IndexedStack(index: _currentIndex, children: screens),
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
@@ -78,7 +118,9 @@ class _MainNavigationViewState extends State<MainNavigationView> {
           ],
         ),
       ),
-      bottomNavigationBar: BottomNavigationBar(
+      bottomNavigationBar: isWide
+          ? null
+          : BottomNavigationBar(
         currentIndex: _currentIndex,
         onTap: (index) {
           setState(() {
