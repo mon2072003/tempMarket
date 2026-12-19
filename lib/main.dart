@@ -104,6 +104,12 @@ class AuthGate extends StatelessWidget {
     if (passwordRecovery.isRecoveryPending) {
       return PasswordUpdateView(onCompleted: passwordRecovery.complete);
     }
+    if (passwordRecovery.verificationResult != AccountVerificationResult.none) {
+      return AccountVerificationResultView(
+        result: passwordRecovery.verificationResult,
+        onContinue: passwordRecovery.clearVerificationResult,
+      );
+    }
     final authVM = Provider.of<AuthViewModel>(context);
     if (!authVM.isReady) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
@@ -111,5 +117,75 @@ class AuthGate extends StatelessWidget {
     return authVM.isAuthenticated
         ? const MainNavigationView()
         : const LoginView();
+  }
+}
+
+class AccountVerificationResultView extends StatelessWidget {
+  const AccountVerificationResultView({
+    super.key,
+    required this.result,
+    required this.onContinue,
+  });
+
+  final AccountVerificationResult result;
+  final VoidCallback onContinue;
+
+  @override
+  Widget build(BuildContext context) {
+    final isArabic = AppLocalizations.of(context).isArabic;
+    final succeeded = result == AccountVerificationResult.success;
+    final colors = Theme.of(context).colorScheme;
+    final title = succeeded
+        ? (isArabic ? 'تم تأكيد بريدك الإلكتروني' : 'Email verified')
+        : (isArabic
+              ? 'تعذر تأكيد البريد الإلكتروني'
+              : 'Verification link expired');
+    final message = succeeded
+        ? (isArabic
+              ? 'تم تفعيل حسابك بنجاح. يمكنك الآن متابعة التسوق.'
+              : 'Your account is active. You can continue shopping.')
+        : (isArabic
+              ? 'اطلب رسالة تأكيد جديدة ثم افتح الرابط الأحدث.'
+              : 'Request a new verification email and open its latest link.');
+
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    succeeded
+                        ? Icons.mark_email_read_rounded
+                        : Icons.link_off_rounded,
+                    size: 72,
+                    color: succeeded ? colors.primary : colors.error,
+                  ),
+                  const SizedBox(height: 20),
+                  Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(message, textAlign: TextAlign.center),
+                  const SizedBox(height: 28),
+                  FilledButton(
+                    onPressed: onContinue,
+                    child: Text(isArabic ? 'متابعة' : 'Continue'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

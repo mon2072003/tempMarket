@@ -5,6 +5,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 const _recoveryFlowParameter = 'flow';
 const _recoveryFlowValue = 'password-recovery';
+const _verificationFlowValue = 'account-verification';
+
+enum AccountVerificationResult { none, success, error }
 
 Uri passwordResetRedirectUri({required bool isWeb, Uri? currentUri}) {
   if (!isWeb) return Uri.parse('commerceapp://reset-password');
@@ -12,6 +15,15 @@ Uri passwordResetRedirectUri({required bool isWeb, Uri? currentUri}) {
   final uri = currentUri ?? Uri.base;
   final query = Map<String, String>.of(uri.queryParameters)
     ..[_recoveryFlowParameter] = _recoveryFlowValue;
+  return uri.replace(queryParameters: query).removeFragment();
+}
+
+Uri accountVerificationRedirectUri({required bool isWeb, Uri? currentUri}) {
+  if (!isWeb) return Uri.parse('commerceapp://verify-account');
+
+  final uri = currentUri ?? Uri.base;
+  final query = Map<String, String>.of(uri.queryParameters)
+    ..[_recoveryFlowParameter] = _verificationFlowValue;
   return uri.replace(queryParameters: query).removeFragment();
 }
 
@@ -33,12 +45,21 @@ bool isPasswordRecoveryUri(Uri uri) {
 
 class PasswordRecoveryController extends ChangeNotifier {
   bool _isRecoveryPending = false;
+  AccountVerificationResult _verificationResult =
+      AccountVerificationResult.none;
   StreamSubscription<AuthState>? _subscription;
 
   bool get isRecoveryPending => _isRecoveryPending;
+  AccountVerificationResult get verificationResult => _verificationResult;
 
   void inspectInitialUri(Uri uri) {
-    if (isPasswordRecoveryUri(uri)) _activate();
+    if (isPasswordRecoveryUri(uri)) {
+      _activate();
+    } else if (isAccountVerificationUri(uri)) {
+      _verificationResult = isAuthErrorUri(uri)
+          ? AccountVerificationResult.error
+          : AccountVerificationResult.success;
+    }
   }
 
   void listenTo(Stream<AuthState> authChanges) {
@@ -54,6 +75,12 @@ class PasswordRecoveryController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void clearVerificationResult() {
+    if (_verificationResult == AccountVerificationResult.none) return;
+    _verificationResult = AccountVerificationResult.none;
+    notifyListeners();
+  }
+
   void _activate() {
     if (_isRecoveryPending) return;
     _isRecoveryPending = true;
@@ -65,4 +92,19 @@ class PasswordRecoveryController extends ChangeNotifier {
     _subscription?.cancel();
     super.dispose();
   }
+}
+
+bool isAccountVerificationUri(Uri uri) {
+  if (uri.scheme == 'commerceapp' && uri.host == 'verify-account') {
+    return true;
+  }
+  return uri.queryParameters[_recoveryFlowParameter] == _verificationFlowValue;
+}
+
+bool isAuthErrorUri(Uri uri) {
+  final values = <String, String>{
+    ...uri.queryParameters,
+    ...Uri.splitQueryString(uri.fragment),
+  };
+  return values.containsKey('error') || values.containsKey('error_code');
 }

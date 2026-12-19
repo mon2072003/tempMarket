@@ -948,7 +948,7 @@ class SupabaseService {
       email: email,
       password: password,
       data: {'name': name, 'phone': phone},
-      emailRedirectTo: 'commerceapp://verify-account',
+      emailRedirectTo: accountVerificationRedirectUri(isWeb: kIsWeb).toString(),
     );
   }
 
