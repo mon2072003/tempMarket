@@ -51,7 +51,11 @@ jobs:
           exit 1
 
       - name: Build web release
-        run: flutter build web --release --base-href /tempMarket/
+        run: |
+          # Make every deployment invalidate an older Flutter/service-worker cache.
+          BUILD_ID="${GITHUB_SHA}"
+          sed -i "s/const buildId = '[^']*'/const buildId = '${BUILD_ID}'/" web/index.html
+          flutter build web --release --base-href /tempMarket/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
