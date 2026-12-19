@@ -304,6 +304,14 @@ CREATE POLICY "Public upload for product images"
 ON storage.objects FOR INSERT
 WITH CHECK (bucket_id = 'product-images');
 
+DROP POLICY IF EXISTS "Authenticated users can delete product images" ON storage.objects;
+CREATE POLICY "Authenticated users can delete product images"
+ON storage.objects FOR DELETE
+USING (
+  bucket_id = 'product-images'
+  AND auth.uid() IS NOT NULL
+);
+
 CREATE POLICY "Public Access for User Avatars"
 ON storage.objects FOR SELECT
 USING (bucket_id = 'user-avatars');

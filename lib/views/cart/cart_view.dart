@@ -5,6 +5,7 @@ import '../../viewmodels/orders_viewmodel.dart';
 import '../../viewmodels/products_viewmodel.dart';
 import '../../core/localization/app_localizations.dart';
 import '../widgets/address_picker_dialog.dart';
+import '../../core/responsive/responsive.dart';
 
 class CartView extends StatefulWidget {
   const CartView({super.key});
@@ -31,6 +32,7 @@ class _CartViewState extends State<CartView> {
     final loc = AppLocalizations.of(context);
     final primary = theme.colorScheme.primary;
     final cartVM = Provider.of<CartViewModel>(context);
+    final isCompact = MediaQuery.sizeOf(context).width < 380;
 
     if (cartVM.isEmpty) {
       return Scaffold(
@@ -102,8 +104,11 @@ class _CartViewState extends State<CartView> {
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
+        padding: EdgeInsets.all(AppResponsive.pagePadding(context)),
+        child: AppResponsive.centeredContent(
+          context: context,
+          maxWidth: 960,
+          child: Column(
           children: [
             // List of Cart Items
             ListView.separated(
@@ -122,8 +127,8 @@ class _CartViewState extends State<CartView> {
                         ClipRRect(
                           borderRadius: BorderRadius.circular(10),
                           child: SizedBox(
-                            width: 75,
-                            height: 75,
+                            width: isCompact ? 60 : 75,
+                            height: isCompact ? 60 : 75,
                             child: Image.network(
                               item.product.images.first,
                               fit: BoxFit.cover,
@@ -137,7 +142,7 @@ class _CartViewState extends State<CartView> {
                             ),
                           ),
                         ),
-                        const SizedBox(width: 14),
+                        SizedBox(width: isCompact ? 8 : 14),
 
                         // Title, unit, price
                         Expanded(
@@ -519,7 +524,8 @@ class _CartViewState extends State<CartView> {
               ),
             ),
             const SizedBox(height: 20),
-          ],
+            ],
+          ),
         ),
       ),
     );

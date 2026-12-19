@@ -10,6 +10,7 @@ import '../profile/user_profile_view.dart';
 import '../admin/admin_dashboard_view.dart';
 import '../notifications/notifications_view.dart';
 import '../courier/courier_application_view.dart';
+import '../../core/responsive/responsive.dart';
 
 class SettingsView extends StatelessWidget {
   const SettingsView({super.key});
@@ -33,8 +34,11 @@ class SettingsView extends StatelessWidget {
         ),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
+        padding: EdgeInsets.all(AppResponsive.pagePadding(context)),
+        child: AppResponsive.centeredContent(
+          context: context,
+          maxWidth: 900,
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // User Profile Card (Clickable to open UserProfileView)
@@ -434,7 +438,8 @@ class SettingsView extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 30),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -39,6 +39,7 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
   late TextEditingController _addressCtrl;
   late TextEditingController _deliveryFeeCtrl;
   late TextEditingController _vatPercentageCtrl;
+  late TextEditingController _bannerImageUrlCtrl;
   late BusinessType _selectedBusinessType;
 
   // Controllers for Push Notification Broadcast
@@ -65,6 +66,7 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
   void initState() {
     super.initState();
     _tabController = TabController(length: 8, vsync: this);
+    _tabController.addListener(_onTabChanged);
 
     final currentBrand = Provider.of<ThemeViewModel>(
       context,
@@ -82,6 +84,7 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
     _vatPercentageCtrl = TextEditingController(
       text: currentBrand.vatPercentage.toString(),
     );
+    _bannerImageUrlCtrl = TextEditingController(text: currentBrand.bannerImageUrl);
     _selectedBusinessType = currentBrand.businessType;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -151,6 +154,7 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
 
   @override
   void dispose() {
+    _tabController.removeListener(_onTabChanged);
     _tabController.dispose();
     _brandNameArCtrl.dispose();
     _brandNameEnCtrl.dispose();
@@ -160,11 +164,16 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
     _addressCtrl.dispose();
     _deliveryFeeCtrl.dispose();
     _vatPercentageCtrl.dispose();
+    _bannerImageUrlCtrl.dispose();
     _notifTitleArCtrl.dispose();
     _notifTitleEnCtrl.dispose();
     _notifBodyArCtrl.dispose();
     _notifBodyEnCtrl.dispose();
     super.dispose();
+  }
+
+  void _onTabChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
@@ -195,11 +204,14 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
 
     final theme = Theme.of(context);
     final primary = theme.colorScheme.primary;
+    final isWideDashboard = MediaQuery.sizeOf(context).width >= 900;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(
           loc.isArabic ? 'لوحة تحكم وإدارة المنصة' : 'Platform Admin Dashboard',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
         ),
         actions: [
@@ -227,7 +239,9 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
             },
           ),
         ],
-        bottom: TabBar(
+        bottom: isWideDashboard
+            ? null
+            : TabBar(
           controller: _tabController,
           isScrollable: true,
           indicatorColor: primary,
@@ -276,17 +290,82 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
           if (_isLoadingSupabaseData)
             const LinearProgressIndicator(minHeight: 2),
           Expanded(
-            child: TabBarView(
-              controller: _tabController,
+            child: Row(
               children: [
-                _buildReportsTab(theme, loc, primary),
-                _buildProductsTab(theme, loc, primary),
-                _buildPurchasedOrdersTab(theme, loc, primary),
-                _buildUsersTab(theme, loc, primary),
-                _buildSupportInboxTab(theme, loc, primary),
-                _buildCourierApplicationsTab(theme, loc, primary),
-                _buildPromoCodesTab(theme, loc, primary),
-                _buildBrandSettingsTab(theme, loc, primary),
+                if (isWideDashboard)
+                  NavigationRail(
+                    selectedIndex: _tabController.index,
+                    onDestinationSelected: (index) =>
+                        _tabController.animateTo(index),
+                    labelType: NavigationRailLabelType.selected,
+                    groupAlignment: -0.9,
+                    leading: const Padding(
+                      padding: EdgeInsets.only(bottom: 12),
+                      child: Icon(Icons.admin_panel_settings_outlined),
+                    ),
+                    destinations: [
+                      NavigationRailDestination(
+                        icon: const Icon(Icons.analytics_outlined),
+                        label: Text(loc.isArabic ? 'التقارير' : 'Reports'),
+                      ),
+                      NavigationRailDestination(
+                        icon: const Icon(Icons.inventory_2_outlined),
+                        label: Text(loc.isArabic ? 'المنتجات' : 'Products'),
+                      ),
+                      NavigationRailDestination(
+                        icon: const Icon(Icons.shopping_bag_outlined),
+                        label: Text(loc.isArabic ? 'الطلبات' : 'Orders'),
+                      ),
+                      NavigationRailDestination(
+                        icon: const Icon(Icons.manage_accounts_outlined),
+                        label: Text(loc.isArabic ? 'المستخدمون' : 'Users'),
+                      ),
+                      NavigationRailDestination(
+                        icon: const Icon(Icons.support_agent_outlined),
+                        label: Text(loc.isArabic ? 'الدعم' : 'Support'),
+                      ),
+                      NavigationRailDestination(
+                        icon: const Icon(Icons.delivery_dining_outlined),
+                        label: Text(loc.isArabic ? 'المندوبون' : 'Couriers'),
+                      ),
+                      NavigationRailDestination(
+                        icon: const Icon(Icons.local_offer_outlined),
+                        label: Text(loc.isArabic ? 'العروض' : 'Promos'),
+                      ),
+                      NavigationRailDestination(
+                        icon: const Icon(Icons.tune_rounded),
+                        label: Text(loc.isArabic ? 'الإعدادات' : 'Settings'),
+                      ),
+                    ],
+                  ),
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final contentWidth = constraints.maxWidth > 1400
+                          ? 1400.0
+                          : constraints.maxWidth;
+                      return Align(
+                        alignment: Alignment.topCenter,
+                        child: SizedBox(
+                          width: contentWidth,
+                          child: TabBarView(
+                            controller: _tabController,
+                            children: [
+                              _buildReportsTab(theme, loc, primary),
+                              _buildProductsTab(theme, loc, primary),
+                              _buildPurchasedOrdersTab(theme, loc, primary),
+                              _buildUsersTab(theme, loc, primary),
+                              _buildSupportInboxTab(theme, loc, primary),
+                              _buildCourierApplicationsTab(theme, loc, primary),
+                              _buildPromoCodesTab(theme, loc, primary),
+                              _buildBrandSettingsTab(theme, loc, primary),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
               ],
             ),
           ),
@@ -436,14 +515,22 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
           // KPI Cards Grid
           LayoutBuilder(
             builder: (context, constraints) {
-              final isWide = constraints.maxWidth > 600;
+              final crossAxisCount = constraints.maxWidth >= 1100
+                  ? 4
+                  : constraints.maxWidth >= 620
+                      ? 2
+                      : 1;
               return GridView.count(
-                crossAxisCount: isWide ? 4 : 2,
+                crossAxisCount: crossAxisCount,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 crossAxisSpacing: 12,
                 mainAxisSpacing: 12,
-                childAspectRatio: isWide ? 1.4 : 1.25,
+                childAspectRatio: crossAxisCount == 1
+                    ? 3.2
+                    : crossAxisCount == 2
+                        ? 1.6
+                        : 1.4,
                 children: [
                   _buildKpiCard(
                     title: loc.isArabic ? 'إجمالي المبيعات' : 'Total Revenue',
@@ -991,9 +1078,18 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
           // Search & Quick Action Header
           Padding(
             padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final searchWidth = (constraints.maxWidth - 116)
+                    .clamp(120.0, constraints.maxWidth)
+                    .toDouble();
+                return Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                SizedBox(
+                  width: searchWidth,
                   child: TextField(
                     onChanged: (val) =>
                         setState(() => _productSearchQuery = val),
@@ -1016,7 +1112,6 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
                     ),
                   ),
                 ),
-                const SizedBox(width: 10),
                 IconButton(
                   tooltip: loc.isArabic
                       ? 'إدارة التصنيفات'
@@ -1055,7 +1150,9 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
                     );
                   },
                 ),
-              ],
+                  ],
+                );
+              },
             ),
           ),
 
@@ -1265,7 +1362,9 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
                 loc.isArabic ? 'إدارة التصنيفات' : 'Manage categories',
               ),
               content: SizedBox(
-                width: 420,
+                width: (MediaQuery.sizeOf(context).width * 0.9)
+                    .clamp(280.0, 420.0)
+                    .toDouble(),
                 child: categories.isEmpty
                     ? Text(
                         loc.isArabic
@@ -1779,11 +1878,16 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        Text(
-                          '${item.quantity} x ${item.product.price} = ${item.totalPrice.toStringAsFixed(1)} ${loc.translate("sar")}',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
+                        Flexible(
+                          child: Text(
+                            '${item.quantity} x ${item.product.price} = ${item.totalPrice.toStringAsFixed(1)} ${loc.translate("sar")}',
+                            textAlign: TextAlign.end,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ],
@@ -1821,12 +1925,17 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
                         ],
                       ),
                     ),
-                    Text(
-                      '${loc.translate("total")}: ${order.total.toStringAsFixed(1)} ${loc.translate("sar")}',
-                      style: TextStyle(
-                        color: primary,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
+                    Flexible(
+                      child: Text(
+                        '${loc.translate("total")}: ${order.total.toStringAsFixed(1)} ${loc.translate("sar")}',
+                        textAlign: TextAlign.end,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: primary,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
                       ),
                     ),
                   ],
@@ -2902,6 +3011,131 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
               ),
               const SizedBox(height: 24),
               sectionHeading(
+                Icons.photo_library_outlined,
+                isArabic ? 'صورة بانر الصفحة الرئيسية' : 'Home banner image',
+                isArabic
+                    ? 'ارفع أو غيّر الصورة الظاهرة في بانر الصفحة الرئيسية.'
+                    : 'Upload or change the image shown in the home banner.',
+              ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      controller: _bannerImageUrlCtrl,
+                      keyboardType: TextInputType.url,
+                      onChanged: (_) => setState(() {}),
+                      decoration: decoration(
+                        isArabic ? 'رابط صورة البانر' : 'Banner image URL',
+                        Icons.link_rounded,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton.filledTonal(
+                      tooltip: isArabic ? 'رفع صورة بانر' : 'Upload banner image',
+                      icon: const Icon(Icons.upload_rounded),
+                      onPressed: _isSavingBrandSettings
+                          ? null
+                          : () async {
+                              final url = await MediaService.pickAndUploadBrandBanner(context);
+                              if (url != null && mounted) {
+                                setState(() => _bannerImageUrlCtrl.text = url);
+                              }
+                            },
+                        ),
+                        const SizedBox(width: 6),
+                        IconButton.filledTonal(
+                          tooltip: isArabic ? 'حذف صورة البانر' : 'Delete banner image',
+                          icon: const Icon(Icons.delete_outline_rounded),
+                          onPressed: _isSavingBrandSettings ||
+                                  _bannerImageUrlCtrl.text.trim().isEmpty
+                              ? null
+                              : () async {
+                                  final confirmed = await showDialog<bool>(
+                                    context: context,
+                                    builder: (dialogContext) => AlertDialog(
+                                      title: Text(
+                                        isArabic
+                                            ? 'حذف صورة البانر؟'
+                                            : 'Delete banner image?',
+                                      ),
+                                      content: Text(
+                                        isArabic
+                                            ? 'ستتم إزالة صورة البانر من التخزين والصفحة الرئيسية.'
+                                            : 'The banner image will be removed from storage and the home page.',
+                                      ),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () => Navigator.pop(dialogContext, false),
+                                          child: Text(isArabic ? 'إلغاء' : 'Cancel'),
+                                        ),
+                                        FilledButton(
+                                          onPressed: () => Navigator.pop(dialogContext, true),
+                                          child: Text(isArabic ? 'حذف' : 'Delete'),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                  if (confirmed != true || !mounted) return;
+
+                                  final oldUrl = _bannerImageUrlCtrl.text.trim();
+                                  setState(() => _isSavingBrandSettings = true);
+                                  final saved = await themeVM.updateCustomBrand(
+                                    bannerImageUrl: '',
+                                  );
+                                  final deleted = saved
+                                      ? await SupabaseService().deleteBrandBanner(oldUrl)
+                                      : false;
+                                  if (!mounted) return;
+                                  setState(() {
+                                    _isSavingBrandSettings = false;
+                                    if (saved) _bannerImageUrlCtrl.clear();
+                                  });
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        saved && deleted
+                                            ? (isArabic
+                                                  ? 'تم حذف صورة البانر بنجاح.'
+                                                  : 'Banner image deleted successfully.')
+                                            : (isArabic
+                                                  ? 'تعذر حذف صورة البانر.'
+                                                  : 'Could not delete the banner image.'),
+                                      ),
+                                      backgroundColor: saved && deleted
+                                          ? const Color(0xFF10B981)
+                                          : Colors.red,
+                                      behavior: SnackBarBehavior.floating,
+                                    ),
+                                  );
+                                },
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              if (_bannerImageUrlCtrl.text.trim().isNotEmpty) ...[
+                const SizedBox(height: 10),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.network(
+                    _bannerImageUrlCtrl.text.trim(),
+                    height: 120,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 24),
+              sectionHeading(
                 Icons.support_agent_rounded,
                 isArabic
                     ? '\u0645\u0639\u0644\u0648\u0645\u0627\u062a \u0627\u0644\u062a\u0648\u0627\u0635\u0644'
@@ -3047,6 +3281,7 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
                             vatPercentage: double.parse(
                               _vatPercentageCtrl.text.trim(),
                             ),
+                            bannerImageUrl: _bannerImageUrlCtrl.text.trim(),
                           );
                           if (!mounted) return;
                           if (saved) {

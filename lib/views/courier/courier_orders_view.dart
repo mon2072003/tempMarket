@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/services/supabase_service.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../../core/responsive/responsive.dart';
 
 class CourierOrdersView extends StatefulWidget {
   const CourierOrdersView({super.key});
@@ -127,6 +129,72 @@ class _CourierOrdersViewState extends State<CourierOrdersView> {
     }
   }
 
+  Future<void> _openCustomerLocation(Map<String, dynamic> order) async {
+    final loc = AppLocalizations.of(context);
+    final address = order['delivery_address']?.toString().trim() ?? '';
+    final latitude = _readCoordinate(order, const [
+      'delivery_latitude',
+      'customer_latitude',
+      'latitude',
+      'lat',
+    ]) ?? _readAddressCoordinate(address, 0);
+    final longitude = _readCoordinate(order, const [
+      'delivery_longitude',
+      'customer_longitude',
+      'longitude',
+      'lng',
+      'lon',
+    ]) ?? _readAddressCoordinate(address, 1);
+
+    if (address.isEmpty && (latitude == null || longitude == null)) {
+      _showMessage(
+        loc.isArabic ? 'لا يوجد عنوان لهذا الطلب.' : 'No delivery location is available.',
+        isError: true,
+      );
+      return;
+    }
+
+    Uri mapsUri;
+    if (latitude != null && longitude != null) {
+      final coordinates =
+          '${latitude.toStringAsFixed(4)},${longitude.toStringAsFixed(4)}';
+      mapsUri = Uri.parse(
+        'https://www.google.com/maps/search/?api=1&query=$coordinates',
+      );
+    } else {
+      mapsUri = Uri.parse(
+        'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(address)}',
+      );
+    }
+
+    final opened = await canLaunchUrl(mapsUri)
+        ? await launchUrl(mapsUri, mode: LaunchMode.externalApplication)
+        : false;
+    if (!opened && mounted) {
+      _showMessage(
+        loc.isArabic ? 'تعذر فتح خرائط Google.' : 'Could not open Google Maps.',
+        isError: true,
+      );
+    }
+  }
+
+  double? _readCoordinate(Map<String, dynamic> order, List<String> keys) {
+    for (final key in keys) {
+      final value = order[key];
+      if (value is num) return value.toDouble();
+      final parsed = double.tryParse(value?.toString() ?? '');
+      if (parsed != null) return parsed;
+    }
+    return null;
+  }
+
+  double? _readAddressCoordinate(String address, int index) {
+    final match = RegExp(
+      r'(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)',
+    ).firstMatch(address);
+    return double.tryParse(match?.group(index + 1) ?? '');
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -167,10 +235,15 @@ class _CourierOrdersViewState extends State<CourierOrdersView> {
                         ),
                       ],
                     )
-                  : ListView.separated(
-                      padding: const EdgeInsets.all(16),
+                  : GridView.builder(
+                      padding: EdgeInsets.all(AppResponsive.pagePadding(context)),
+                      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                        maxCrossAxisExtent: 520,
+                        mainAxisExtent: 340,
+                        mainAxisSpacing: 12,
+                        crossAxisSpacing: 12,
+                      ),
                       itemCount: _orders.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 12),
                       itemBuilder: (context, index) {
                         final order = _orders[index];
                         final status = order['status']?.toString() ?? 'placed';
@@ -190,12 +263,18 @@ class _CourierOrdersViewState extends State<CourierOrdersView> {
                         final nextStatus = _nextStatus(status);
                         final isBusy = _busyOrderId == orderId;
                         final assignedName = order['courier_name']?.toString();
+                        final customerName = order['customer_name']?.toString().trim();
+                        final customerPhone = order['customer_phone']?.toString().trim();
 
-                        return Card(
+                        return AppResponsive.centeredContent(
+                          context: context,
+                          maxWidth: 760,
+                          child: Card(
                           child: Padding(
-                            padding: const EdgeInsets.all(16),
+                            padding: const EdgeInsets.all(18),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Row(
                                   children: [
@@ -222,11 +301,81 @@ class _CourierOrdersViewState extends State<CourierOrdersView> {
                                   ],
                                 ),
                                 const SizedBox(height: 10),
-                                Text(
-                                  order['delivery_address']?.toString() ??
-                                      (loc.isArabic
-                                          ? '\u{644}\u{627}\u{20}\u{64a}\u{648}\u{62c}\u{62f}\u{20}\u{639}\u{646}\u{648}\u{627}\u{646}'
-                                          : 'No address'),
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Icon(
+                                      Icons.location_on_outlined,
+                                      size: 20,
+                                      color: theme.colorScheme.primary,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        order['delivery_address']?.toString() ??
+                                            (loc.isArabic
+                                                ? '\u{644}\u{627}\u{20}\u{64a}\u{648}\u{62c}\u{62f}\u{20}\u{639}\u{646}\u{648}\u{627}\u{646}'
+                                                : 'No address'),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                if ((customerName?.isNotEmpty ?? false) ||
+                                    (customerPhone?.isNotEmpty ?? false)) ...[
+                                  const SizedBox(height: 10),
+                                  Container(
+                                    width: double.infinity,
+                                    padding: const EdgeInsets.all(10),
+                                    decoration: BoxDecoration(
+                                      color: theme.colorScheme.surfaceContainerHighest
+                                          .withAlpha(70),
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        if (customerName?.isNotEmpty ?? false)
+                                          Row(
+                                            children: [
+                                              const Icon(Icons.person_outline, size: 18),
+                                              const SizedBox(width: 8),
+                                              Expanded(
+                                                child: Text(
+                                                  customerName!,
+                                                  style: const TextStyle(
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        if ((customerName?.isNotEmpty ?? false) &&
+                                            (customerPhone?.isNotEmpty ?? false))
+                                          const SizedBox(height: 6),
+                                        if (customerPhone?.isNotEmpty ?? false)
+                                          Row(
+                                            children: [
+                                              const Icon(Icons.phone_outlined, size: 18),
+                                              const SizedBox(width: 8),
+                                              SelectableText(customerPhone!),
+                                            ],
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                                const SizedBox(height: 8),
+                                Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: OutlinedButton.icon(
+                                    onPressed: () => _openCustomerLocation(order),
+                                    icon: const Icon(Icons.map_outlined, size: 18),
+                                    label: Text(
+                                      loc.isArabic
+                                          ? 'فتح موقع العميل في خرائط Google'
+                                          : 'Open customer location in Google Maps',
+                                    ),
+                                  ),
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
@@ -346,6 +495,7 @@ class _CourierOrdersViewState extends State<CourierOrdersView> {
                                 ],
                               ],
                             ),
+                          ),
                           ),
                         );
                       },

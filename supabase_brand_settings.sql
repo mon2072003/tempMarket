@@ -43,7 +43,8 @@ VALUES (
       "whatsapp_number": "",
       "email": "",
       "address_ar": "",
-      "address_en": ""
+      "address_en": "",
+      "banner_image_url": ""
     }'::JSONB
 )
 ON CONFLICT (id) DO NOTHING;

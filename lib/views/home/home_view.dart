@@ -126,17 +126,21 @@ class HomeView extends StatelessWidget {
                 AppResponsive.pagePadding(context),
                 8,
               ),
-              child: TextField(
-                onChanged: productsVM.setSearchQuery,
-                decoration: InputDecoration(
-                  hintText: loc.translate('search_hint'),
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  suffixIcon: productsVM.searchQuery.isNotEmpty
-                      ? IconButton(
-                          icon: const Icon(Icons.clear_rounded, size: 18),
-                          onPressed: () => productsVM.setSearchQuery(''),
-                        )
-                      : null,
+              child: AppResponsive.centeredContent(
+                context: context,
+                maxWidth: 900,
+                child: TextField(
+                  onChanged: productsVM.setSearchQuery,
+                  decoration: InputDecoration(
+                    hintText: loc.translate('search_hint'),
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    suffixIcon: productsVM.searchQuery.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.clear_rounded, size: 18),
+                            onPressed: () => productsVM.setSearchQuery(''),
+                          )
+                        : null,
+                  ),
                 ),
               ),
             ),
@@ -348,16 +352,15 @@ class HomeView extends StatelessWidget {
                       sliver: SliverLayoutBuilder(
                         builder: (context, constraints) {
                           final width = constraints.crossAxisExtent;
-                          final crossAxisCount = width < 360
-                              ? 1
-                              : (width / 220).floor().clamp(2, 6);
-
+                          final cardAspectRatio = width < 420
+                              ? 0.58
+                              : (width < 800 ? 0.66 : 0.74);
                           return SliverGrid(
-                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: crossAxisCount,
+                            gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                              maxCrossAxisExtent: 260,
                               mainAxisSpacing: 12,
                               crossAxisSpacing: 12,
-                              childAspectRatio: width < 600 ? 0.67 : 0.74,
+                              childAspectRatio: cardAspectRatio,
                             ),
                             delegate: SliverChildBuilderDelegate(
                               (context, index) {

@@ -6,6 +6,7 @@ import '../../viewmodels/cart_viewmodel.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/services/location_service.dart';
 import '../../data/models/order_model.dart';
+import '../../core/responsive/responsive.dart';
 
 class OrdersHistoryView extends StatefulWidget {
   const OrdersHistoryView({super.key});
@@ -50,6 +51,7 @@ class _OrdersHistoryViewState extends State<OrdersHistoryView>
         ),
         bottom: TabBar(
           controller: _tabController,
+          isScrollable: true,
           indicatorColor: primary,
           labelColor: primary,
           unselectedLabelColor: theme.colorScheme.onSurface.withAlpha(140),
@@ -104,19 +106,29 @@ class _OrdersHistoryViewState extends State<OrdersHistoryView>
       );
     }
 
-    return ListView.separated(
-      padding: const EdgeInsets.all(16),
+    return GridView.builder(
+      padding: EdgeInsets.all(AppResponsive.pagePadding(context)),
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 520,
+        mainAxisExtent: 380,
+        mainAxisSpacing: 14,
+        crossAxisSpacing: 14,
+      ),
       itemCount: orders.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 14),
       itemBuilder: (context, index) {
         final order = orders[index];
         final isDelivered = order.status == OrderStatus.delivered;
+        final isCompact = MediaQuery.sizeOf(context).width < 380;
 
-        return Card(
+        return AppResponsive.centeredContent(
+          context: context,
+          maxWidth: 720,
+          child: Card(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 // Order ID and Date
                 Row(
@@ -192,8 +204,8 @@ class _OrdersHistoryViewState extends State<OrdersHistoryView>
                           ClipRRect(
                             borderRadius: BorderRadius.circular(8),
                             child: SizedBox(
-                              width: 48,
-                              height: 48,
+                              width: isCompact ? 40 : 48,
+                              height: isCompact ? 40 : 48,
                               child: Image.network(
                                 cartItem.product.images.first,
                                 fit: BoxFit.cover,
@@ -204,7 +216,7 @@ class _OrdersHistoryViewState extends State<OrdersHistoryView>
                               ),
                             ),
                           ),
-                          const SizedBox(width: 12),
+                          SizedBox(width: isCompact ? 8 : 12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -249,6 +261,39 @@ class _OrdersHistoryViewState extends State<OrdersHistoryView>
 
                 const Divider(),
                 const SizedBox(height: 6),
+
+                // Order cost details
+                _buildCostRow(
+                  loc.translate('subtotal'),
+                  order.subtotal,
+                  loc,
+                  theme,
+                ),
+                const SizedBox(height: 6),
+                _buildCostRow(
+                  loc.isArabic ? 'ضريبة القيمة المضافة (VAT)' : 'VAT / Tax',
+                  order.tax,
+                  loc,
+                  theme,
+                ),
+                const SizedBox(height: 6),
+                _buildCostRow(
+                  loc.translate('delivery_fee'),
+                  order.deliveryFee,
+                  loc,
+                  theme,
+                ),
+                if (order.discount > 0) ...[
+                  const SizedBox(height: 6),
+                  _buildCostRow(
+                    loc.translate('discount'),
+                    -order.discount,
+                    loc,
+                    theme,
+                    color: const Color(0xFF10B981),
+                  ),
+                ],
+                const Divider(height: 20),
 
                 // Total and Action Buttons
                 Row(
@@ -322,8 +367,42 @@ class _OrdersHistoryViewState extends State<OrdersHistoryView>
               ],
             ),
           ),
+          ),
         );
       },
+    );
+  }
+
+  Widget _buildCostRow(
+    String label,
+    double amount,
+    AppLocalizations loc,
+    ThemeData theme, {
+    Color? color,
+  }) {
+    final valueColor = color ?? theme.colorScheme.onSurface.withAlpha(170);
+    final prefix = amount < 0 ? '- ' : '';
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 12, color: valueColor),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Text(
+          '$prefix${amount.abs().toStringAsFixed(2)} ${loc.translate('sar')}',
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: valueColor,
+          ),
+        ),
+      ],
     );
   }
 }

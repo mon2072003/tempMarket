@@ -121,6 +121,15 @@ class MediaService {
     return url;
   }
 
+  static Future<String?> pickAndUploadBrandBanner(BuildContext context) async {
+    final file = await showImageSourceDialog(context);
+    if (file == null) return null;
+    return SupabaseService().uploadBrandBanner(
+      imageBytes: await file.readAsBytes(),
+      fileName: file.name,
+    );
+  }
+
   /// Pick an image and return raw bytes and filename for preview and upload
   static Future<PickedImageData?> pickProductImage(BuildContext context) async {
     final file = await showImageSourceDialog(context);

@@ -80,6 +80,61 @@ class SupabaseService {
     }
   }
 
+  Future<String?> uploadBrandBanner({
+    required Uint8List imageBytes,
+    required String fileName,
+  }) async {
+    if (!_isInitialized) return null;
+    try {
+      final path = 'banners/${DateTime.now().millisecondsSinceEpoch}_$fileName';
+      final bucket = SupabaseConfig.productImagesBucket;
+      final lowerFileName = fileName.toLowerCase();
+      final contentType = lowerFileName.endsWith('.png')
+          ? 'image/png'
+          : lowerFileName.endsWith('.webp')
+              ? 'image/webp'
+              : lowerFileName.endsWith('.gif')
+                  ? 'image/gif'
+                  : 'image/jpeg';
+      await client.storage.from(bucket).uploadBinary(
+        path,
+        imageBytes,
+        fileOptions: FileOptions(contentType: contentType, upsert: true),
+      );
+      return client.storage.from(bucket).getPublicUrl(path);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Delete a banner uploaded to the product-images bucket.
+  Future<bool> deleteBrandBanner(String publicUrl) async {
+    if (!_isInitialized || publicUrl.trim().isEmpty) return false;
+
+    try {
+      final bucket = SupabaseConfig.productImagesBucket;
+      final uri = Uri.tryParse(publicUrl.trim());
+      if (uri == null) return false;
+
+      final segments = uri.pathSegments;
+      final publicIndex = segments.indexOf('public');
+      if (publicIndex == -1 || publicIndex + 2 >= segments.length) {
+        return false;
+      }
+      if (segments[publicIndex + 1] != bucket) return false;
+
+      final path = segments.sublist(publicIndex + 2).join('/');
+      if (!path.startsWith('banners/') || path.length <= 'banners/'.length) {
+        return false;
+      }
+
+      await client.storage.from(bucket).remove([path]);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Upload user profile avatar bytes and return public URL
   Future<String?> uploadUserAvatar({
     required Uint8List imageBytes,
@@ -482,7 +537,35 @@ class SupabaseService {
           .from('orders')
           .select('*, order_items(*)')
           .order('created_at', ascending: false);
-      return List<Map<String, dynamic>>.from(res);
+      final orders = List<Map<String, dynamic>>.from(res);
+      final customerIds = orders
+          .map((order) => order['user_id']?.toString())
+          .whereType<String>()
+          .where((id) => id.isNotEmpty)
+          .toSet()
+          .toList();
+
+      if (customerIds.isNotEmpty) {
+        try {
+          final profiles = await client
+              .from('profiles')
+              .select('id, name, phone')
+              .inFilter('id', customerIds);
+          final profileById = <String, Map<String, dynamic>>{
+            for (final profile in List<Map<String, dynamic>>.from(profiles))
+              profile['id'].toString(): profile,
+          };
+          for (final order in orders) {
+            final profile = profileById[order['user_id']?.toString()];
+            order['customer_name'] = profile?['name'];
+            order['customer_phone'] = profile?['phone'];
+          }
+        } catch (_) {
+          // Keep the orders visible if profile details are unavailable.
+        }
+      }
+
+      return orders;
     } catch (_) {
       return [];
     }
