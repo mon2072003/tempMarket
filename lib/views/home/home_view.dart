@@ -14,6 +14,7 @@ import 'widgets/banner_slider.dart';
 import 'widgets/seasonal_festival_badge.dart';
 import '../notifications/notifications_view.dart';
 import '../admin/admin_dashboard_view.dart';
+import '../../core/responsive/responsive.dart';
 
 class HomeView extends StatelessWidget {
   const HomeView({super.key});
@@ -119,7 +120,12 @@ class HomeView extends StatelessWidget {
           // Search Bar
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              padding: EdgeInsets.fromLTRB(
+                AppResponsive.pagePadding(context),
+                12,
+                AppResponsive.pagePadding(context),
+                8,
+              ),
               child: TextField(
                 onChanged: productsVM.setSearchQuery,
                 decoration: InputDecoration(
@@ -138,18 +144,23 @@ class HomeView extends StatelessWidget {
 
           // Promotional Brand Banner
           SliverToBoxAdapter(
-            child: BannerSlider(brand: brand),
+            child: AppResponsive.centeredContent(
+              context: context,
+              child: BannerSlider(brand: brand),
+            ),
           ),
 
           // Category Header & Horizontal Category Selector
           SliverToBoxAdapter(
-            child: Padding(
+              child: AppResponsive.centeredContent(
+                context: context,
+                child: Padding(
               padding: const EdgeInsets.only(top: 10, bottom: 6),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: EdgeInsets.zero,
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -172,7 +183,7 @@ class HomeView extends StatelessWidget {
                     height: 42,
                     child: ListView.builder(
                       scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      padding: EdgeInsets.zero,
                       itemCount: productsVM.categories.length + 1,
                       itemBuilder: (context, index) {
                         if (index == 0) {
@@ -192,6 +203,7 @@ class HomeView extends StatelessWidget {
                     ),
                   ),
                 ],
+                ),
               ),
             ),
           ),
@@ -199,7 +211,12 @@ class HomeView extends StatelessWidget {
           // Products Section Title
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+              padding: EdgeInsets.fromLTRB(
+                AppResponsive.pagePadding(context),
+                16,
+                AppResponsive.pagePadding(context),
+                10,
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -324,20 +341,23 @@ class HomeView extends StatelessWidget {
                       ),
                     )
                   : SliverPadding(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: AppResponsive.pagePadding(context),
+                        vertical: 6,
+                      ),
                       sliver: SliverLayoutBuilder(
                         builder: (context, constraints) {
                           final width = constraints.crossAxisExtent;
-                          final crossAxisCount = width > 900
-                              ? 4
-                              : (width > 600 ? 3 : 2);
+                          final crossAxisCount = width < 360
+                              ? 1
+                              : (width / 220).floor().clamp(2, 6);
 
                           return SliverGrid(
                             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                               crossAxisCount: crossAxisCount,
                               mainAxisSpacing: 12,
                               crossAxisSpacing: 12,
-                              childAspectRatio: 0.68,
+                              childAspectRatio: width < 600 ? 0.67 : 0.74,
                             ),
                             delegate: SliverChildBuilderDelegate(
                               (context, index) {

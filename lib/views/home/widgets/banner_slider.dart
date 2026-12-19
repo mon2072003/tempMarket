@@ -11,10 +11,13 @@ class BannerSlider extends StatelessWidget {
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
 
-    return Container(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 520;
+        return Container(
       width: double.infinity,
-      height: 165,
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      height: compact ? 148 : (constraints.maxWidth < 760 ? 165 : 180),
+      margin: EdgeInsets.symmetric(horizontal: compact ? 16 : 0, vertical: 8),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         gradient: LinearGradient(
@@ -63,7 +66,7 @@ class BannerSlider extends StatelessWidget {
 
           // Content
           Padding(
-            padding: const EdgeInsets.all(20),
+            padding: EdgeInsets.all(compact ? 16 : 20),
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
@@ -144,6 +147,8 @@ class BannerSlider extends StatelessWidget {
           ),
         ],
       ),
+        );
+      },
     );
   }
 }

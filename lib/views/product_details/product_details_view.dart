@@ -7,6 +7,7 @@ import '../../viewmodels/products_viewmodel.dart';
 import '../../viewmodels/auth_viewmodel.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/services/supabase_service.dart';
+import '../../core/responsive/responsive.dart';
 
 class ProductDetailsView extends StatefulWidget {
   final ProductModel product;
@@ -71,15 +72,25 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final isWide = constraints.maxWidth >= AppResponsive.desktop;
+          final contentWidth = constraints.maxWidth > AppResponsive.maxContentWidth
+              ? AppResponsive.maxContentWidth
+              : constraints.maxWidth;
+          return SingleChildScrollView(
+            child: AppResponsive.centeredContent(
+              context: context,
+              maxWidth: AppResponsive.maxContentWidth,
+              child: Flex(
+                direction: isWide ? Axis.horizontal : Axis.vertical,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
             // Image Carousel & Gallery
             SizedBox(
-              height: (MediaQuery.sizeOf(context).width * 0.72)
-                  .clamp(220.0, 460.0),
-              width: double.infinity,
+              height: (contentWidth * (isWide ? 0.42 : 0.72))
+                  .clamp(220.0, 520.0),
+              width: isWide ? contentWidth * 0.48 : double.infinity,
               child: Stack(
                 children: [
                   PageView.builder(
@@ -167,11 +178,13 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
             ),
 
             // Product Meta Information
-            Padding(
-              padding: EdgeInsets.all(
-                MediaQuery.sizeOf(context).width < 420 ? 14 : 24,
-              ),
-              child: Column(
+            SizedBox(
+              width: isWide ? contentWidth * 0.52 : double.infinity,
+              child: Padding(
+                padding: EdgeInsets.all(
+                  AppResponsive.pagePadding(context),
+                ),
+                child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Inventory summary: make the quantity and availability status distinct.
@@ -714,9 +727,13 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
                   ), // Bottom padding for sticky button
                 ],
               ),
+              ),
             ),
           ],
-        ),
+              ),
+            ),
+          );
+        },
       ),
       bottomSheet: Container(
         padding: EdgeInsets.symmetric(

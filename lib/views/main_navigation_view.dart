@@ -9,6 +9,7 @@ import 'support/support_view.dart';
 import 'settings/settings_view.dart';
 import 'cart/cart_view.dart';
 import 'courier/courier_orders_view.dart';
+import '../core/responsive/responsive.dart';
 
 class MainNavigationView extends StatefulWidget {
   const MainNavigationView({super.key});
@@ -35,18 +36,24 @@ class _MainNavigationViewState extends State<MainNavigationView> {
       const SettingsView(),
     ];
     if (_currentIndex >= screens.length) _currentIndex = 0;
-    final isWide = MediaQuery.sizeOf(context).width >= 900;
+    final isWide = AppResponsive.isDesktop(context);
+    final isExpandedRail = AppResponsive.isWideDesktop(context);
 
     return Scaffold(
       body: Row(
         children: [
           if (isWide)
             NavigationRail(
+              extended: isExpandedRail,
+              minExtendedWidth: 208,
+              useIndicator: true,
               selectedIndex: _currentIndex,
               onDestinationSelected: (index) => setState(() {
                 _currentIndex = index;
               }),
-              labelType: NavigationRailLabelType.all,
+              labelType: isExpandedRail
+                  ? NavigationRailLabelType.none
+                  : NavigationRailLabelType.all,
               destinations: [
                 NavigationRailDestination(
                   icon: const Icon(Icons.home_outlined),

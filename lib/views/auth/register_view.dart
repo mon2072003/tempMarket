@@ -5,6 +5,7 @@ import '../../core/localization/app_localizations.dart';
 import '../widgets/custom_button.dart';
 import '../widgets/custom_text_field.dart';
 import '../main_navigation_view.dart';
+import '../../core/responsive/responsive.dart';
 
 class RegisterView extends StatefulWidget {
   const RegisterView({super.key});
@@ -42,11 +43,14 @@ class _RegisterViewState extends State<RegisterView> {
       appBar: AppBar(title: Text(loc.translate('register'))),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-            horizontal: MediaQuery.sizeOf(context).width < 360 ? 16 : 24,
+            padding: EdgeInsets.symmetric(
+              horizontal: AppResponsive.pagePadding(context),
             vertical: MediaQuery.sizeOf(context).height < 620 ? 12 : 20,
           ),
-          child: Form(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -213,6 +217,8 @@ class _RegisterViewState extends State<RegisterView> {
                   ],
                 ),
               ],
+                ),
+              ),
             ),
           ),
         ),

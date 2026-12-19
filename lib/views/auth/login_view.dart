@@ -8,6 +8,7 @@ import '../widgets/custom_button.dart';
 import '../widgets/custom_text_field.dart';
 import '../main_navigation_view.dart';
 import 'register_view.dart';
+import '../../core/responsive/responsive.dart';
 
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
@@ -42,10 +43,12 @@ class _LoginViewState extends State<LoginView> {
         child: Center(
           child: SingleChildScrollView(
             padding: EdgeInsets.symmetric(
-              horizontal: MediaQuery.sizeOf(context).width < 360 ? 16 : 24,
+              horizontal: AppResponsive.pagePadding(context),
               vertical: MediaQuery.sizeOf(context).height < 620 ? 12 : 24,
             ),
-            child: Form(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: Form(
               key: _formKey,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -233,6 +236,7 @@ class _LoginViewState extends State<LoginView> {
                     ],
                   ),
                 ],
+              ),
               ),
             ),
           ),

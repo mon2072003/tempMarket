@@ -9,6 +9,7 @@ import '../widgets/custom_button.dart';
 import '../widgets/custom_text_field.dart';
 import '../widgets/address_picker_dialog.dart';
 import '../auth/password_update_view.dart';
+import '../../core/responsive/responsive.dart';
 
 class UserProfileView extends StatefulWidget {
   const UserProfileView({super.key});
@@ -95,8 +96,11 @@ class _UserProfileViewState extends State<UserProfileView> {
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
+        padding: EdgeInsets.all(AppResponsive.pagePadding(context)),
+        child: AppResponsive.centeredContent(
+          context: context,
+          maxWidth: 900,
+          child: Column(
           children: [
             // Avatar & Header Card with ImagePicker to Supabase
             Center(
@@ -190,28 +194,38 @@ class _UserProfileViewState extends State<UserProfileView> {
             Card(
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceAround,
+                  runAlignment: WrapAlignment.center,
+                  spacing: 18,
+                  runSpacing: 12,
                   children: [
-                    _buildStatItem(
+                    SizedBox(
+                      width: 120,
+                      child: _buildStatItem(
                       loc.isArabic ? 'الطلبات' : 'Orders',
                       '$ordersCount',
                       Icons.shopping_bag_outlined,
                       primary,
+                      ),
                     ),
-                    Container(height: 35, width: 1, color: Colors.grey.withAlpha(50)),
-                    _buildStatItem(
+                    SizedBox(
+                      width: 120,
+                      child: _buildStatItem(
                       loc.isArabic ? 'المدفوعات' : 'Spent',
                       '${totalSpent.toStringAsFixed(0)} ${loc.translate("sar")}',
                       Icons.wallet_outlined,
                       const Color(0xFF10B981),
+                      ),
                     ),
-                    Container(height: 35, width: 1, color: Colors.grey.withAlpha(50)),
-                    _buildStatItem(
+                    SizedBox(
+                      width: 120,
+                      child: _buildStatItem(
                       loc.isArabic ? 'نقاط الولاء' : 'Rewards',
                       '$rewardPoints',
                       Icons.stars_rounded,
                       const Color(0xFFF59E0B),
+                      ),
                     ),
                   ],
                 ),
@@ -366,7 +380,8 @@ class _UserProfileViewState extends State<UserProfileView> {
               ),
             ),
             const SizedBox(height: 30),
-          ],
+            ],
+          ),
         ),
       ),
     );

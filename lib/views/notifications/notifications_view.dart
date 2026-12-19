@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../viewmodels/notifications_viewmodel.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../data/models/notification_model.dart';
+import '../../core/responsive/responsive.dart';
 
 class NotificationsView extends StatelessWidget {
   const NotificationsView({super.key});
@@ -77,12 +78,15 @@ class NotificationsView extends StatelessWidget {
               ),
             )
           : ListView.separated(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(AppResponsive.pagePadding(context)),
               itemCount: notifVM.notifications.length,
               separatorBuilder: (_, __) => const SizedBox(height: 10),
               itemBuilder: (context, index) {
                 final notif = notifVM.notifications[index];
-                return Card(
+                return AppResponsive.centeredContent(
+                  context: context,
+                  maxWidth: 900,
+                  child: Card(
                   color: notif.isRead
                       ? theme.cardTheme.color
                       : primary.withAlpha(theme.brightness == Brightness.dark ? 30 : 15),
@@ -190,6 +194,7 @@ class NotificationsView extends StatelessWidget {
                         ],
                       ),
                     ),
+                  ),
                   ),
                 );
               },
