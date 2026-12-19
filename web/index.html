@@ -34,6 +34,30 @@
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
+  <script>
+    // Clear an older Flutter service-worker cache once when a new web build is
+    // published. This prevents visitors from being stuck on a previous bundle.
+    (function () {
+      const buildId = 'responsive-layouts-2026-12-19-1';
+      const resetKey = 'tempMarketCacheReset';
+      if (window.sessionStorage.getItem(resetKey) === buildId) return;
+      if (window.localStorage.getItem('tempMarketBuild') === buildId) return;
+
+      window.sessionStorage.setItem(resetKey, buildId);
+      const clearCaches = window.caches
+        ? caches.keys().then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
+        : Promise.resolve();
+      const unregisterWorkers = navigator.serviceWorker
+        ? navigator.serviceWorker.getRegistrations().then((registrations) =>
+            Promise.all(registrations.map((registration) => registration.unregister())))
+        : Promise.resolve();
+
+      Promise.all([clearCaches, unregisterWorkers]).then(() => {
+        window.localStorage.setItem('tempMarketBuild', buildId);
+        window.location.reload();
+      });
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
