@@ -41,7 +41,10 @@ class _LoginViewState extends State<LoginView> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+            padding: EdgeInsets.symmetric(
+              horizontal: MediaQuery.sizeOf(context).width < 360 ? 16 : 24,
+              vertical: MediaQuery.sizeOf(context).height < 620 ? 12 : 24,
+            ),
             child: Form(
               key: _formKey,
               child: Column(

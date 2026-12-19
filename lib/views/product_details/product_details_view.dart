@@ -77,7 +77,8 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
           children: [
             // Image Carousel & Gallery
             SizedBox(
-              height: 320,
+              height: (MediaQuery.sizeOf(context).width * 0.72)
+                  .clamp(220.0, 460.0),
               width: double.infinity,
               child: Stack(
                 children: [
@@ -167,7 +168,9 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
 
             // Product Meta Information
             Padding(
-              padding: const EdgeInsets.all(20),
+              padding: EdgeInsets.all(
+                MediaQuery.sizeOf(context).width < 420 ? 14 : 24,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -716,7 +719,10 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
         ),
       ),
       bottomSheet: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        padding: EdgeInsets.symmetric(
+          horizontal: MediaQuery.sizeOf(context).width < 360 ? 10 : 20,
+          vertical: 12,
+        ),
         decoration: BoxDecoration(
           color: theme.cardTheme.color,
           boxShadow: [
@@ -751,7 +757,7 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
                   ),
                 ],
               ),
-              const SizedBox(width: 20),
+              SizedBox(width: MediaQuery.sizeOf(context).width < 360 ? 8 : 20),
               Expanded(
                 child: Consumer<CartViewModel>(
                   builder: (context, cartVM, child) {
