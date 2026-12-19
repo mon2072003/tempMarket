@@ -81,9 +81,12 @@ class _SupportViewState extends State<SupportView> {
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 820),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
             // Header Card
             Container(
               padding: const EdgeInsets.all(20),
@@ -139,10 +142,18 @@ class _SupportViewState extends State<SupportView> {
             const SizedBox(height: 20),
 
             // Quick Contact Options (Hotline, WhatsApp, Email)
-            Row(
-              children: [
-                Expanded(
-                  child: _buildContactActionCard(
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final cardWidth = constraints.maxWidth < 560
+                    ? constraints.maxWidth
+                    : (constraints.maxWidth - 12) / 2;
+                return Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: [
+                    SizedBox(
+                      width: cardWidth,
+                      child: _buildContactActionCard(
                     title: loc.translate('hotline'),
                     subtitle: brand.hotline,
                     icon: Icons.phone_in_talk_rounded,
@@ -156,11 +167,11 @@ class _SupportViewState extends State<SupportView> {
                         ),
                       );
                     },
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _buildContactActionCard(
+                      ),
+                    ),
+                    SizedBox(
+                      width: cardWidth,
+                      child: _buildContactActionCard(
                     title: loc.translate('whatsapp'),
                     subtitle: brand.whatsappNumber,
                     icon: Icons.chat_rounded,
@@ -174,9 +185,11 @@ class _SupportViewState extends State<SupportView> {
                         ),
                       );
                     },
-                  ),
-                ),
-              ],
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
             const SizedBox(height: 12),
 
@@ -389,8 +402,10 @@ class _SupportViewState extends State<SupportView> {
             ),
             const SizedBox(height: 24),
             _buildMyTickets(theme, loc),
-            const SizedBox(height: 30),
-          ],
+          const SizedBox(height: 30),
+              ],
+            ),
+          ),
         ),
       ),
     );

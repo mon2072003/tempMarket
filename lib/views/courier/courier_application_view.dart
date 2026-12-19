@@ -129,6 +129,12 @@ class _CourierApplicationViewState extends State<CourierApplicationView> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
             Text(
               loc.isArabic
                   ? 'أرسل بياناتك للانضمام إلى فريق التوصيل.'
@@ -193,6 +199,10 @@ class _CourierApplicationViewState extends State<CourierApplicationView> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : Text(loc.isArabic ? 'إرسال الطلب' : 'Submit application'),
+              ),
+            ),
+                  ],
+                ),
               ),
             ),
           ],
