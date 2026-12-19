@@ -1,13 +1,12 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/theme/app_theme.dart';
 import 'core/localization/app_localizations.dart';
 import 'core/services/supabase_service.dart';
+import 'core/auth/password_recovery_controller.dart';
 
 // ViewModels
 import 'viewmodels/theme_viewmodel.dart';
@@ -25,7 +24,13 @@ import 'views/auth/password_update_view.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await SupabaseService().initialize();
+  final service = SupabaseService();
+  final passwordRecovery = PasswordRecoveryController()
+    ..inspectInitialUri(Uri.base);
+  await service.initialize();
+  if (service.isInitialized) {
+    passwordRecovery.listenTo(service.client.auth.onAuthStateChange);
+  }
   final preferences = await SharedPreferences.getInstance();
   runApp(
     MultiProvider(
@@ -48,6 +53,9 @@ void main() async {
           ),
         ),
         ChangeNotifierProvider(create: (_) => AuthViewModel()),
+        ChangeNotifierProvider<PasswordRecoveryController>(
+          create: (_) => passwordRecovery,
+        ),
         ChangeNotifierProvider(create: (_) => ProductsViewModel()),
         ChangeNotifierProvider(create: (_) => CartViewModel()),
         ChangeNotifierProvider(create: (_) => OrdersViewModel()),
@@ -87,44 +95,14 @@ class MultiStoreCommerceApp extends StatelessWidget {
   }
 }
 
-class AuthGate extends StatefulWidget {
+class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
 
   @override
-  State<AuthGate> createState() => _AuthGateState();
-}
-
-class _AuthGateState extends State<AuthGate> {
-  late final StreamSubscription<AuthState> _authSubscription;
-  bool _isPasswordRecovery = false;
-
-  @override
-  void initState() {
-    super.initState();
-    final service = SupabaseService();
-    if (service.isInitialized) {
-      _authSubscription = service.client.auth.onAuthStateChange.listen((state) {
-        if (state.event == AuthChangeEvent.passwordRecovery && mounted) {
-          setState(() => _isPasswordRecovery = true);
-        }
-      });
-    } else {
-      _authSubscription = const Stream<AuthState>.empty().listen((_) {});
-    }
-  }
-
-  @override
-  void dispose() {
-    _authSubscription.cancel();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    if (_isPasswordRecovery) {
-      return PasswordUpdateView(
-        onCompleted: () => setState(() => _isPasswordRecovery = false),
-      );
+    final passwordRecovery = context.watch<PasswordRecoveryController>();
+    if (passwordRecovery.isRecoveryPending) {
+      return PasswordUpdateView(onCompleted: passwordRecovery.complete);
     }
     final authVM = Provider.of<AuthViewModel>(context);
     if (!authVM.isReady) {

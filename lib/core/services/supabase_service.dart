@@ -1,5 +1,7 @@
 import 'dart:typed_data';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../auth/password_recovery_controller.dart';
 import '../config/supabase_config.dart';
 import '../config/brand_config.dart';
 import '../../data/models/product_model.dart';
@@ -968,7 +970,7 @@ class SupabaseService {
     if (!_isInitialized) throw Exception('Supabase is not initialized');
     await client.auth.resetPasswordForEmail(
       email.trim(),
-      redirectTo: 'commerceapp://reset-password',
+      redirectTo: passwordResetRedirectUri(isWeb: kIsWeb).toString(),
     );
   }
 
