@@ -1,16 +1,101 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
 import 'dart:math' as math;
-import '../../../core/config/brand_config.dart';
-import '../../../core/localization/app_localizations.dart';
 
-class BannerSlider extends StatelessWidget {
+import 'package:flutter/material.dart';
+
+import '../../../core/config/brand_config.dart';
+
+class BannerSlider extends StatefulWidget {
   final BrandConfig brand;
 
   const BannerSlider({super.key, required this.brand});
 
   @override
+  State<BannerSlider> createState() => _BannerSliderState();
+}
+
+class _BannerSliderState extends State<BannerSlider> {
+  static const _autoSlideInterval = Duration(seconds: 4);
+  static const _slideDuration = Duration(milliseconds: 550);
+
+  PageController? _pageController;
+  double _lastViewportFraction = -1;
+  Timer? _autoSlideTimer;
+  int _currentIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _startAutoSlide();
+  }
+
+  @override
+  void didUpdateWidget(covariant BannerSlider oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final count = widget.brand.effectiveBannerImages.length;
+    if (count == 0) {
+      _currentIndex = 0;
+      _autoSlideTimer?.cancel();
+    } else if (_currentIndex >= count) {
+      _currentIndex = 0;
+    }
+    if (count > 1 && (_autoSlideTimer == null || !_autoSlideTimer!.isActive)) {
+      _startAutoSlide();
+    }
+  }
+
+  @override
+  void dispose() {
+    _autoSlideTimer?.cancel();
+    _pageController?.dispose();
+    super.dispose();
+  }
+
+  void _startAutoSlide() {
+    _autoSlideTimer?.cancel();
+    _autoSlideTimer = Timer.periodic(_autoSlideInterval, (_) {
+      if (!mounted) return;
+      final controller = _pageController;
+      if (controller == null || !controller.hasClients) return;
+      final slidesCount = widget.brand.effectiveBannerImages.length;
+      if (slidesCount <= 1) return;
+
+      final nextIndex = (_currentIndex + 1) % slidesCount;
+      controller.animateToPage(
+        nextIndex,
+        duration: _slideDuration,
+        curve: Curves.easeInOutCubic,
+      );
+    });
+  }
+
+  void _syncController(double viewportFraction, int slideCount) {
+    if (slideCount == 0) return;
+    final clampedIndex = _currentIndex.clamp(0, slideCount - 1);
+    if ((viewportFraction - _lastViewportFraction).abs() < 0.01 &&
+        _pageController != null) {
+      return;
+    }
+    _lastViewportFraction = viewportFraction;
+    final oldController = _pageController;
+    _pageController = PageController(
+      initialPage: clampedIndex,
+      viewportFraction: viewportFraction,
+    );
+    if (oldController != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        oldController.dispose();
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final loc = AppLocalizations.of(context);
+    final brand = widget.brand;
+    final images = brand.effectiveBannerImages;
+    if (images.isEmpty) {
+      return const SizedBox.shrink();
+    }
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -19,181 +104,177 @@ class BannerSlider extends StatelessWidget {
                 constraints.maxWidth.isFinite
             ? constraints.maxWidth
             : viewportWidth;
-        final width = math.max(0.0, math.min(availableWidth, 1100.0));
-        final compact = width < 520;
-        final horizontalMargin = compact ? 16.0 : 0.0;
-        final bannerWidth = (width - horizontalMargin * 2)
-            .clamp(0.0, 1100.0)
-            .toDouble();
-        final height = (bannerWidth * 0.30).clamp(142.0, 210.0).toDouble();
-        final horizontalPadding = compact ? 16.0 : (width < 800 ? 20.0 : 28.0);
-        final titleSize = compact ? 18.0 : (width < 800 ? 21.0 : 24.0);
+        final maxContainerWidth = math.min(availableWidth, 1280.0);
+        const gap = 14.0;
 
-        return Container(
-          width: bannerWidth,
-          height: height,
-          margin: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(compact ? 16 : 20),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [brand.primaryColor, brand.secondaryColor],
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: brand.primaryColor.withAlpha(80),
-                blurRadius: 14,
-                offset: const Offset(0, 6),
+        final double cardSize;
+        if (maxContainerWidth < 520) {
+          cardSize = (maxContainerWidth * 0.78).clamp(210.0, 290.0).toDouble();
+        } else if (maxContainerWidth < 900) {
+          cardSize = 260.0;
+        } else {
+          cardSize = 280.0;
+        }
+
+        if (images.length == 1) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Center(
+              child: SizedBox(
+                width: cardSize,
+                height: cardSize,
+                child: _SquareBannerImageCard(
+                  imageUrl: images.first,
+                  primaryColor: brand.primaryColor,
+                  isActive: true,
+                ),
               ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(compact ? 16 : 20),
-            child: Stack(
-              children: [
-                if (brand.bannerImageUrl.trim().isNotEmpty)
-                  Positioned.fill(
-                    child: Image.network(
-                      brand.bannerImageUrl.trim(),
-                      width: bannerWidth,
-                      height: height,
-                      fit: BoxFit.cover,
+            ),
+          );
+        }
+
+        final viewportFraction = ((cardSize + gap) / maxContainerWidth)
+            .clamp(0.24, 1.0)
+            .toDouble();
+        _syncController(viewportFraction, images.length);
+
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: maxContainerWidth,
+                height: cardSize + 10,
+                child: PageView.builder(
+                  controller: _pageController,
+                  padEnds: maxContainerWidth < 520,
+                  itemCount: images.length,
+                  onPageChanged: (index) {
+                    if (_currentIndex != index) {
+                      setState(() => _currentIndex = index);
+                    }
+                    _startAutoSlide();
+                  },
+                  itemBuilder: (context, index) {
+                    return Align(
                       alignment: Alignment.center,
-                      filterQuality: FilterQuality.medium,
-                      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-                        if (wasSynchronouslyLoaded || frame != null) return child;
-                        return ColoredBox(
-                          color: brand.primaryColor.withAlpha(80),
-                          child: const Center(
-                            child: SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: gap / 2,
+                          vertical: 4,
+                        ),
+                        child: AspectRatio(
+                          aspectRatio: 1,
+                          child: _SquareBannerImageCard(
+                            imageUrl: images[index],
+                            primaryColor: brand.primaryColor,
+                            isActive: index == _currentIndex,
                           ),
-                        );
-                      },
-                      errorBuilder: (_, __, ___) => const SizedBox.expand(),
-                    ),
-                  ),
-                if (brand.bannerImageUrl.trim().isNotEmpty)
-                  Positioned.fill(
-                    child: ColoredBox(
-                      color: brand.primaryColor.withAlpha(150),
-                    ),
-                  ),
-                Positioned(
-                  right: -25,
-                  top: -25,
-                  child: _circle(compact ? 90 : 120, Colors.white.withAlpha(25)),
-                ),
-                Positioned(
-                  left: 20,
-                  bottom: -35,
-                  child: _circle(compact ? 110 : 140, Colors.white.withAlpha(20)),
-                ),
-                Positioned.fill(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: horizontalPadding,
-                      vertical: compact ? 14 : 18,
-                    ),
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: width * 0.78),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _badge(loc),
-                            SizedBox(height: compact ? 6 : 10),
-                            Text(
-                              loc.isArabic ? brand.brandNameAr : brand.brandNameEn,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: titleSize,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: -0.5,
-                              ),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              loc.isArabic ? brand.sloganAr : brand.sloganEn,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: Colors.white.withAlpha(220),
-                                fontSize: compact ? 11 : 12,
-                              ),
-                            ),
-                            SizedBox(height: compact ? 6 : 10),
-                            Container(
-                              constraints: BoxConstraints(maxWidth: width * 0.72),
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                loc.isArabic
-                                    ? 'رموز الخصم متاحة عند الدفع'
-                                    : 'Promo codes at checkout',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.black87,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 11,
-                                ),
-                              ),
-                            ),
-                          ],
                         ),
                       ),
-                    ),
-                  ),
+                    );
+                  },
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(images.length, (index) {
+                  final isActive = index == _currentIndex;
+                  return GestureDetector(
+                    onTap: () {
+                      _pageController?.animateToPage(
+                        index,
+                        duration: _slideDuration,
+                        curve: Curves.easeInOutCubic,
+                      );
+                    },
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 250),
+                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      height: 7,
+                      width: isActive ? 22 : 7,
+                      decoration: BoxDecoration(
+                        color: isActive
+                            ? brand.primaryColor
+                            : brand.primaryColor.withAlpha(65),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  );
+                }),
+              ),
+            ],
           ),
         );
       },
     );
   }
+}
 
-  Widget _circle(double size, Color color) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: color),
-    );
-  }
+class _SquareBannerImageCard extends StatelessWidget {
+  final String imageUrl;
+  final Color primaryColor;
+  final bool isActive;
 
-  Widget _badge(AppLocalizations loc) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: Colors.white.withAlpha(40),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withAlpha(60)),
-      ),
-      child: Text(
-        loc.isArabic
-            ? 'اكتشف العروض و المنتجات الجديدة'
-            : 'Discover offers and new arrivals',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 11,
-          fontWeight: FontWeight.bold,
+  const _SquareBannerImageCard({
+    required this.imageUrl,
+    required this.primaryColor,
+    required this.isActive,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedScale(
+      duration: const Duration(milliseconds: 250),
+      scale: isActive ? 1.0 : 0.96,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          color: primaryColor.withAlpha(22),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withAlpha(isActive ? 45 : 22),
+              blurRadius: isActive ? 14 : 8,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(22),
+          child: Image.network(
+            imageUrl,
+            fit: BoxFit.cover,
+            alignment: Alignment.center,
+            filterQuality: FilterQuality.medium,
+            frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+              if (wasSynchronouslyLoaded || frame != null) {
+                return child;
+              }
+              return ColoredBox(
+                color: primaryColor.withAlpha(35),
+                child: Center(
+                  child: SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: primaryColor,
+                    ),
+                  ),
+                ),
+              );
+            },
+            errorBuilder: (_, __, ___) => ColoredBox(
+              color: primaryColor.withAlpha(25),
+              child: Icon(
+                Icons.broken_image_outlined,
+                color: primaryColor.withAlpha(150),
+                size: 36,
+              ),
+            ),
+          ),
         ),
       ),
     );

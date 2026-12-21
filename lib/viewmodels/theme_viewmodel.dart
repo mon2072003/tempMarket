@@ -116,6 +116,7 @@ class ThemeViewModel extends ChangeNotifier {
     double? deliveryFee,
     double? vatPercentage,
     String? bannerImageUrl,
+    List<String>? bannerImageUrls,
     Color? primaryColor,
   }) async {
     final updatedBrand = _currentBrand.copyWith(
@@ -132,6 +133,7 @@ class ThemeViewModel extends ChangeNotifier {
       deliveryFee: deliveryFee,
       vatPercentage: vatPercentage,
       bannerImageUrl: bannerImageUrl,
+      bannerImageUrls: bannerImageUrls,
       primaryColor: primaryColor,
     );
     try {

@@ -50,6 +50,7 @@ class BrandConfig {
   final double deliveryFee;
   final double vatPercentage;
   final String bannerImageUrl;
+  final List<String> bannerImageUrls;
 
   const BrandConfig({
     required this.brandId,
@@ -69,27 +70,42 @@ class BrandConfig {
     this.deliveryFee = 15.0,
     this.vatPercentage = 15.0,
     this.bannerImageUrl = '',
+    this.bannerImageUrls = const [],
   });
 
-  Map<String, dynamic> toJson() => {
-    'brand_id': brandId,
-    'brand_name_ar': brandNameAr,
-    'brand_name_en': brandNameEn,
-    'slogan_ar': sloganAr,
-    'slogan_en': sloganEn,
-    'primary_color': primaryColor.toARGB32(),
-    'secondary_color': secondaryColor.toARGB32(),
-    'accent_color': accentColor.toARGB32(),
-    'business_type': businessType.name,
-    'hotline': hotline,
-    'whatsapp_number': whatsappNumber,
-    'email': email,
-    'address_ar': addressAr,
-    'address_en': addressEn,
-    'delivery_fee': deliveryFee,
-    'vat_percentage': vatPercentage,
-    'banner_image_url': bannerImageUrl,
-  };
+  List<String> get effectiveBannerImages {
+    final urls = bannerImageUrls
+        .map((url) => url.trim())
+        .where((url) => url.isNotEmpty)
+        .toList();
+    if (urls.isNotEmpty) return urls;
+    final single = bannerImageUrl.trim();
+    return single.isNotEmpty ? [single] : const [];
+  }
+
+  Map<String, dynamic> toJson() {
+    final effective = effectiveBannerImages;
+    return {
+      'brand_id': brandId,
+      'brand_name_ar': brandNameAr,
+      'brand_name_en': brandNameEn,
+      'slogan_ar': sloganAr,
+      'slogan_en': sloganEn,
+      'primary_color': primaryColor.toARGB32(),
+      'secondary_color': secondaryColor.toARGB32(),
+      'accent_color': accentColor.toARGB32(),
+      'business_type': businessType.name,
+      'hotline': hotline,
+      'whatsapp_number': whatsappNumber,
+      'email': email,
+      'address_ar': addressAr,
+      'address_en': addressEn,
+      'delivery_fee': deliveryFee,
+      'vat_percentage': vatPercentage,
+      'banner_image_url': effective.isNotEmpty ? effective.first : '',
+      'banner_image_urls': effective,
+    };
+  }
 
   factory BrandConfig.fromJson(Map<String, dynamic> json) {
     final typeName = json['business_type']?.toString();
@@ -98,6 +114,14 @@ class BrandConfig {
     );
     int colorValue(String key, Color fallback) =>
         (json[key] as num?)?.toInt() ?? fallback.toARGB32();
+    final legacyBanner = json['banner_image_url']?.toString().trim() ?? '';
+    final rawBannerList = json['banner_image_urls'];
+    final parsedBanners = rawBannerList is List
+        ? rawBannerList
+              .map((item) => item.toString().trim())
+              .where((url) => url.isNotEmpty)
+              .toList()
+        : (legacyBanner.isNotEmpty ? <String>[legacyBanner] : <String>[]);
 
     return BrandConfig(
       brandId: json['brand_id']?.toString() ?? 'temp_market',
@@ -122,7 +146,8 @@ class BrandConfig {
       addressEn: json['address_en']?.toString() ?? '',
       deliveryFee: (json['delivery_fee'] as num?)?.toDouble() ?? 15.0,
       vatPercentage: (json['vat_percentage'] as num?)?.toDouble() ?? 15.0,
-      bannerImageUrl: json['banner_image_url']?.toString() ?? '',
+      bannerImageUrl: parsedBanners.isNotEmpty ? parsedBanners.first : '',
+      bannerImageUrls: parsedBanners,
     );
   }
 
@@ -161,7 +186,14 @@ class BrandConfig {
     double? deliveryFee,
     double? vatPercentage,
     String? bannerImageUrl,
+    List<String>? bannerImageUrls,
   }) {
+    final nextUrls = bannerImageUrls ??
+        (bannerImageUrl != null
+            ? (bannerImageUrl.trim().isEmpty
+                  ? const <String>[]
+                  : <String>[bannerImageUrl.trim()])
+            : this.bannerImageUrls);
     return BrandConfig(
       brandId: brandId ?? this.brandId,
       brandNameAr: brandNameAr ?? this.brandNameAr,
@@ -179,7 +211,8 @@ class BrandConfig {
       addressEn: addressEn ?? this.addressEn,
       deliveryFee: deliveryFee ?? this.deliveryFee,
       vatPercentage: vatPercentage ?? this.vatPercentage,
-      bannerImageUrl: bannerImageUrl ?? this.bannerImageUrl,
+      bannerImageUrl: nextUrls.isNotEmpty ? nextUrls.first : '',
+      bannerImageUrls: nextUrls,
     );
   }
 

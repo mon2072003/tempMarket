@@ -40,6 +40,7 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
   late TextEditingController _deliveryFeeCtrl;
   late TextEditingController _vatPercentageCtrl;
   late TextEditingController _bannerImageUrlCtrl;
+  List<String> _bannerImageUrls = [];
   late BusinessType _selectedBusinessType;
 
   // Controllers for Push Notification Broadcast
@@ -84,9 +85,8 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
     _vatPercentageCtrl = TextEditingController(
       text: currentBrand.vatPercentage.toString(),
     );
-    _bannerImageUrlCtrl = TextEditingController(
-      text: currentBrand.bannerImageUrl,
-    );
+    _bannerImageUrls = List<String>.from(currentBrand.effectiveBannerImages);
+    _bannerImageUrlCtrl = TextEditingController();
     _selectedBusinessType = currentBrand.businessType;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -3091,10 +3091,12 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
               const SizedBox(height: 24),
               sectionHeading(
                 Icons.photo_library_outlined,
-                isArabic ? 'صورة بانر الصفحة الرئيسية' : 'Home banner image',
                 isArabic
-                    ? 'ارفع أو غيّر الصورة الظاهرة في بانر الصفحة الرئيسية.'
-                    : 'Upload or change the image shown in the home banner.',
+                    ? 'صور بانر الصفحة الرئيسية (${_bannerImageUrls.length})'
+                    : 'Home banner images (${_bannerImageUrls.length})',
+                isArabic
+                    ? 'ارفع عدة صور لإضافة شرائح جديدة أو احذف أي صورة لتقليل عددها.'
+                    : 'Upload multiple photos to add slides or delete any photo to remove it.',
               ),
               LayoutBuilder(
                 builder: (context, constraints) {
@@ -3104,7 +3106,9 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
                     keyboardType: TextInputType.url,
                     onChanged: (_) => setState(() {}),
                     decoration: decoration(
-                      isArabic ? 'رابط صورة البانر' : 'Banner image URL',
+                      isArabic
+                          ? 'أضف رابط صورة بانر'
+                          : 'Add banner image URL',
                       Icons.link_rounded,
                     ),
                   );
@@ -3112,10 +3116,28 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       IconButton.filledTonal(
-                        tooltip: isArabic
-                            ? 'رفع صورة بانر'
-                            : 'Upload banner image',
-                        icon: const Icon(Icons.upload_rounded),
+                        tooltip: isArabic ? 'إضافة الرابط' : 'Add URL',
+                        icon: const Icon(Icons.add_rounded),
+                        onPressed:
+                            _isSavingBrandSettings ||
+                                _bannerImageUrlCtrl.text.trim().isEmpty
+                            ? null
+                            : () {
+                                final newUrl = _bannerImageUrlCtrl.text.trim();
+                                setState(() {
+                                  if (!_bannerImageUrls.contains(newUrl)) {
+                                    _bannerImageUrls.add(newUrl);
+                                  }
+                                  _bannerImageUrlCtrl.clear();
+                                });
+                              },
+                      ),
+                      const SizedBox(width: 6),
+                      FilledButton.tonalIcon(
+                        icon: const Icon(Icons.upload_rounded, size: 18),
+                        label: Text(
+                          isArabic ? 'رفع صورة' : 'Upload',
+                        ),
                         onPressed: _isSavingBrandSettings
                             ? null
                             : () async {
@@ -3124,88 +3146,12 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
                                       context,
                                     );
                                 if (url != null && mounted) {
-                                  setState(
-                                    () => _bannerImageUrlCtrl.text = url,
-                                  );
+                                  setState(() {
+                                    if (!_bannerImageUrls.contains(url)) {
+                                      _bannerImageUrls.add(url);
+                                    }
+                                  });
                                 }
-                              },
-                      ),
-                      const SizedBox(width: 6),
-                      IconButton.filledTonal(
-                        tooltip: isArabic
-                            ? 'حذف صورة البانر'
-                            : 'Delete banner image',
-                        icon: const Icon(Icons.delete_outline_rounded),
-                        onPressed:
-                            _isSavingBrandSettings ||
-                                _bannerImageUrlCtrl.text.trim().isEmpty
-                            ? null
-                            : () async {
-                                final confirmed = await showDialog<bool>(
-                                  context: context,
-                                  builder: (dialogContext) => AlertDialog(
-                                    title: Text(
-                                      isArabic
-                                          ? 'حذف صورة البانر؟'
-                                          : 'Delete banner image?',
-                                    ),
-                                    content: Text(
-                                      isArabic
-                                          ? 'ستتم إزالة صورة البانر من التخزين والصفحة الرئيسية.'
-                                          : 'The banner image will be removed from storage and the home page.',
-                                    ),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () =>
-                                            Navigator.pop(dialogContext, false),
-                                        child: Text(
-                                          isArabic ? 'إلغاء' : 'Cancel',
-                                        ),
-                                      ),
-                                      FilledButton(
-                                        onPressed: () =>
-                                            Navigator.pop(dialogContext, true),
-                                        child: Text(
-                                          isArabic ? 'حذف' : 'Delete',
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                );
-                                if (confirmed != true || !mounted) return;
-
-                                final oldUrl = _bannerImageUrlCtrl.text.trim();
-                                setState(() => _isSavingBrandSettings = true);
-                                final saved = await themeVM.updateCustomBrand(
-                                  bannerImageUrl: '',
-                                );
-                                final deleted = saved
-                                    ? await SupabaseService().deleteBrandBanner(
-                                        oldUrl,
-                                      )
-                                    : false;
-                                if (!mounted) return;
-                                setState(() {
-                                  _isSavingBrandSettings = false;
-                                  if (saved) _bannerImageUrlCtrl.clear();
-                                });
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      saved && deleted
-                                          ? (isArabic
-                                                ? 'تم حذف صورة البانر بنجاح.'
-                                                : 'Banner image deleted successfully.')
-                                          : (isArabic
-                                                ? 'تعذر حذف صورة البانر.'
-                                                : 'Could not delete the banner image.'),
-                                    ),
-                                    backgroundColor: saved && deleted
-                                        ? const Color(0xFF10B981)
-                                        : Colors.red,
-                                    behavior: SnackBarBehavior.floating,
-                                  ),
-                                );
                               },
                       ),
                     ],
@@ -3236,19 +3182,193 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
                   );
                 },
               ),
-              if (_bannerImageUrlCtrl.text.trim().isNotEmpty) ...[
-                const SizedBox(height: 10),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.network(
-                    _bannerImageUrlCtrl.text.trim(),
-                    height: 120,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+              const SizedBox(height: 12),
+              if (_bannerImageUrls.isEmpty)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surfaceContainerHighest.withAlpha(
+                      55,
+                    ),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: theme.colorScheme.outlineVariant.withAlpha(120),
+                    ),
                   ),
+                  child: Text(
+                    isArabic
+                        ? 'لا توجد صور بانر حالياً. ارفع صورة أو أضف رابطاً لإظهار السلايدر.'
+                        : 'No banner images yet. Upload a photo or add a URL to show the slider.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                )
+              else
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    for (var i = 0; i < _bannerImageUrls.length; i++)
+                      SizedBox(
+                        width: 104,
+                        height: 104,
+                        child: Stack(
+                          children: [
+                            Positioned.fill(
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: Image.network(
+                                  _bannerImageUrls[i],
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => Container(
+                                    color: theme
+                                        .colorScheme
+                                        .surfaceContainerHighest,
+                                    child: const Icon(
+                                      Icons.broken_image_outlined,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            PositionedDirectional(
+                              top: 4,
+                              end: 4,
+                              child: Material(
+                                color: Colors.black54,
+                                shape: const CircleBorder(),
+                                child: InkWell(
+                                  customBorder: const CircleBorder(),
+                                  onTap: _isSavingBrandSettings
+                                      ? null
+                                      : () async {
+                                          final oldUrl = _bannerImageUrls[i];
+                                          final confirmed = await showDialog<bool>(
+                                            context: context,
+                                            builder: (dialogContext) => AlertDialog(
+                                              title: Text(
+                                                isArabic
+                                                    ? 'حذف صورة البانر؟'
+                                                    : 'Delete banner image?',
+                                              ),
+                                              content: Text(
+                                                isArabic
+                                                    ? 'ستتم إزالة هذه الصورة من السلايدر.'
+                                                    : 'This photo will be removed from the banner slider.',
+                                              ),
+                                              actions: [
+                                                TextButton(
+                                                  onPressed: () => Navigator.pop(
+                                                    dialogContext,
+                                                    false,
+                                                  ),
+                                                  child: Text(
+                                                    isArabic
+                                                        ? 'إلغاء'
+                                                        : 'Cancel',
+                                                  ),
+                                                ),
+                                                FilledButton(
+                                                  onPressed: () => Navigator.pop(
+                                                    dialogContext,
+                                                    true,
+                                                  ),
+                                                  child: Text(
+                                                    isArabic
+                                                        ? 'حذف'
+                                                        : 'Delete',
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                          if (confirmed != true || !mounted) {
+                                            return;
+                                          }
+                                          final updated = List<String>.from(
+                                            _bannerImageUrls,
+                                          )..removeAt(i);
+                                          setState(
+                                            () =>
+                                                _isSavingBrandSettings = true,
+                                          );
+                                          final saved = await themeVM
+                                              .updateCustomBrand(
+                                                bannerImageUrls: updated,
+                                              );
+                                          if (saved) {
+                                            await SupabaseService()
+                                                .deleteBrandBanner(oldUrl);
+                                          }
+                                          if (!mounted) return;
+                                          setState(() {
+                                            _isSavingBrandSettings = false;
+                                            if (saved) {
+                                              _bannerImageUrls = updated;
+                                            }
+                                          });
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                saved
+                                                    ? (isArabic
+                                                          ? 'تم حذف صورة البانر.'
+                                                          : 'Banner image deleted.')
+                                                    : (isArabic
+                                                          ? 'تعذر حذف صورة البانر.'
+                                                          : 'Could not delete banner image.'),
+                                              ),
+                                              backgroundColor: saved
+                                                  ? const Color(0xFF10B981)
+                                                  : Colors.red,
+                                              behavior:
+                                                  SnackBarBehavior.floating,
+                                            ),
+                                          );
+                                        },
+                                  child: const Padding(
+                                    padding: EdgeInsets.all(5),
+                                    child: Icon(
+                                      Icons.close_rounded,
+                                      size: 16,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            PositionedDirectional(
+                              bottom: 4,
+                              start: 4,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.black54,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  '${i + 1}',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
                 ),
-              ],
               const SizedBox(height: 24),
               sectionHeading(
                 Icons.support_agent_rounded,
@@ -3396,7 +3516,9 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
                             vatPercentage: double.parse(
                               _vatPercentageCtrl.text.trim(),
                             ),
-                            bannerImageUrl: _bannerImageUrlCtrl.text.trim(),
+                            bannerImageUrls: List<String>.from(
+                              _bannerImageUrls,
+                            ),
                           );
                           if (!mounted) return;
                           if (saved) {

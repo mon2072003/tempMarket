@@ -6,6 +6,7 @@ import '../../viewmodels/cart_viewmodel.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/services/location_service.dart';
 import '../../data/models/order_model.dart';
+import '../../data/models/cart_item_model.dart';
 import '../../core/responsive/responsive.dart';
 
 class OrdersHistoryView extends StatefulWidget {
@@ -195,69 +196,105 @@ class _OrdersHistoryViewState extends State<OrdersHistoryView>
                 ),
 
                 // Purchased Products Preview
-                Column(
-                  children: order.items.map((cartItem) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Row(
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: SizedBox(
-                              width: isCompact ? 40 : 48,
-                              height: isCompact ? 40 : 48,
-                              child: Image.network(
-                                cartItem.product.images.first,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => Container(
-                                  color: primary.withAlpha(20),
-                                  child: Icon(Icons.inventory_2_outlined, color: primary, size: 20),
-                                ),
-                              ),
-                            ),
+                if (order.items.length <= 1)
+                  Column(
+                    children: order.items
+                        .map(
+                          (cartItem) => _buildOrderItemRow(
+                            cartItem,
+                            loc,
+                            theme,
+                            primary,
+                            isCompact,
                           ),
-                          SizedBox(width: isCompact ? 8 : 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  cartItem.product.localizedName(loc.isArabic),
+                        )
+                        .toList(),
+                  )
+                else
+                  InkWell(
+                    borderRadius: BorderRadius.circular(10),
+                    onTap: () => _showOrderItemsDialog(
+                      context,
+                      order,
+                      loc,
+                      theme,
+                      primary,
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.surfaceContainerHighest
+                            .withAlpha(70),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: theme.colorScheme.outlineVariant.withAlpha(90),
+                        ),
+                      ),
+                      child: Column(
+                        children: [
+                          _buildOrderItemRow(
+                            order.items.first,
+                            loc,
+                            theme,
+                            primary,
+                            isCompact,
+                            bottomPadding: 6,
+                          ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  loc.isArabic
+                                      ? '+ ${order.items.length - 1} منتجات أخرى'
+                                      : '+ ${order.items.length - 1} more item${order.items.length - 1 == 1 ? '' : 's'}',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                                Text(
-                                  '${cartItem.quantity}x ${cartItem.product.price.toStringAsFixed(0)} ${loc.translate('sar')}',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: theme.colorScheme.onSurface.withAlpha(140),
+                                    color: theme.colorScheme.onSurface
+                                        .withAlpha(160),
                                   ),
                                 ),
-                              ],
-                            ),
-                          ),
-                          Flexible(
-                            child: Text(
-                              '${cartItem.totalPrice.toStringAsFixed(0)} ${loc.translate('sar')}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.end,
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
-                                color: primary,
                               ),
-                            ),
+                              TextButton.icon(
+                                onPressed: () => _showOrderItemsDialog(
+                                  context,
+                                  order,
+                                  loc,
+                                  theme,
+                                  primary,
+                                ),
+                                icon: const Icon(
+                                  Icons.visibility_outlined,
+                                  size: 16,
+                                ),
+                                label: Text(
+                                  loc.isArabic
+                                      ? 'عرض الكل (${order.items.length})'
+                                      : 'View all (${order.items.length})',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                style: TextButton.styleFrom(
+                                  visualDensity: VisualDensity.compact,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 4,
+                                  ),
+                                  minimumSize: Size.zero,
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                    );
-                  }).toList(),
-                ),
+                    ),
+                  ),
 
                 const Divider(),
                 const SizedBox(height: 6),
@@ -370,6 +407,195 @@ class _OrdersHistoryViewState extends State<OrdersHistoryView>
           ),
         );
       },
+    );
+  }
+
+  Widget _buildOrderItemRow(
+    CartItemModel cartItem,
+    AppLocalizations loc,
+    ThemeData theme,
+    Color primary,
+    bool isCompact, {
+    double bottomPadding = 10,
+  }) {
+    final imageUrl = cartItem.product.images.isNotEmpty
+        ? cartItem.product.images.first
+        : '';
+    return Padding(
+      padding: EdgeInsets.only(bottom: bottomPadding),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: SizedBox(
+              width: isCompact ? 40 : 48,
+              height: isCompact ? 40 : 48,
+              child: Image.network(
+                imageUrl,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Container(
+                  color: primary.withAlpha(20),
+                  child: Icon(
+                    Icons.inventory_2_outlined,
+                    color: primary,
+                    size: 20,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          SizedBox(width: isCompact ? 8 : 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  cartItem.product.localizedName(loc.isArabic),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
+                ),
+                Text(
+                  '${cartItem.quantity}x ${cartItem.product.price.toStringAsFixed(0)} ${loc.translate('sar')}',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: theme.colorScheme.onSurface.withAlpha(140),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              '${cartItem.totalPrice.toStringAsFixed(0)} ${loc.translate('sar')}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.end,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 13,
+                color: primary,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showOrderItemsDialog(
+    BuildContext context,
+    OrderModel order,
+    AppLocalizations loc,
+    ThemeData theme,
+    Color primary,
+  ) {
+    return showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Row(
+          children: [
+            Icon(Icons.shopping_bag_outlined, color: primary, size: 22),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                loc.isArabic
+                    ? 'محتويات الطلب ${order.id}'
+                    : 'Order ${order.id} Items',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        ),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 460, maxHeight: 420),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var i = 0; i < order.items.length; i++) ...[
+                  _buildOrderItemRow(
+                    order.items[i],
+                    loc,
+                    theme,
+                    primary,
+                    false,
+                    bottomPadding: 0,
+                  ),
+                  if (i < order.items.length - 1) const Divider(height: 16),
+                ],
+                const Divider(height: 24),
+                _buildCostRow(
+                  loc.translate('subtotal'),
+                  order.subtotal,
+                  loc,
+                  theme,
+                ),
+                const SizedBox(height: 6),
+                _buildCostRow(
+                  loc.isArabic ? 'ضريبة القيمة المضافة (VAT)' : 'VAT / Tax',
+                  order.tax,
+                  loc,
+                  theme,
+                ),
+                const SizedBox(height: 6),
+                _buildCostRow(
+                  loc.translate('delivery_fee'),
+                  order.deliveryFee,
+                  loc,
+                  theme,
+                ),
+                if (order.discount > 0) ...[
+                  const SizedBox(height: 6),
+                  _buildCostRow(
+                    loc.translate('discount'),
+                    -order.discount,
+                    loc,
+                    theme,
+                    color: const Color(0xFF10B981),
+                  ),
+                ],
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      loc.translate('total'),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
+                    Text(
+                      '${order.total.toStringAsFixed(2)} ${loc.translate('sar')}',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 15,
+                        color: primary,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(loc.isArabic ? 'إغلاق' : 'Close'),
+          ),
+        ],
+      ),
     );
   }
 
