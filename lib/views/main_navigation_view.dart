@@ -38,45 +38,57 @@ class _MainNavigationViewState extends State<MainNavigationView> {
     if (_currentIndex >= screens.length) _currentIndex = 0;
     final isWide = AppResponsive.isDesktop(context);
     final isExpandedRail = AppResponsive.isWideDesktop(context);
+    final destinationCount = authVM.isApprovedCourier ? 5 : 4;
+    final availableHeight = MediaQuery.sizeOf(context).height - 48;
+    final railVerticalPadding = ((availableHeight / destinationCount) * 0.2)
+        .clamp(8.0, 28.0)
+        .toDouble();
+    final destinationPadding = EdgeInsets.symmetric(
+      vertical: railVerticalPadding,
+    );
 
     return Scaffold(
       body: Row(
         children: [
           if (isWide)
             NavigationRail(
-              extended: isExpandedRail,
-              minExtendedWidth: 208,
+              extended: false,
+              minWidth: isExpandedRail ? 88 : 76,
+              groupAlignment: 0.0,
               useIndicator: true,
               selectedIndex: _currentIndex,
               onDestinationSelected: (index) => setState(() {
                 _currentIndex = index;
               }),
-              labelType: isExpandedRail
-                  ? NavigationRailLabelType.none
-                  : NavigationRailLabelType.all,
+              labelType: NavigationRailLabelType.all,
               destinations: [
                 NavigationRailDestination(
+                  padding: destinationPadding,
                   icon: const Icon(Icons.home_outlined),
                   selectedIcon: const Icon(Icons.home_rounded),
                   label: Text(loc.translate('home')),
                 ),
                 NavigationRailDestination(
+                  padding: destinationPadding,
                   icon: const Icon(Icons.receipt_long_outlined),
                   selectedIcon: const Icon(Icons.receipt_long_rounded),
                   label: Text(loc.isArabic ? 'طلباتي' : 'Orders'),
                 ),
                 if (authVM.isApprovedCourier)
                   NavigationRailDestination(
+                    padding: destinationPadding,
                     icon: const Icon(Icons.delivery_dining_outlined),
                     selectedIcon: const Icon(Icons.delivery_dining_rounded),
                     label: Text(loc.isArabic ? 'المندوب' : 'Courier'),
                   ),
                 NavigationRailDestination(
+                  padding: destinationPadding,
                   icon: const Icon(Icons.support_agent_outlined),
                   selectedIcon: const Icon(Icons.support_agent_rounded),
                   label: Text(loc.translate('support')),
                 ),
                 NavigationRailDestination(
+                  padding: destinationPadding,
                   icon: const Icon(Icons.settings_outlined),
                   selectedIcon: const Icon(Icons.settings_rounded),
                   label: Text(loc.translate('settings')),

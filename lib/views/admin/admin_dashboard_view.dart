@@ -84,7 +84,9 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
     _vatPercentageCtrl = TextEditingController(
       text: currentBrand.vatPercentage.toString(),
     );
-    _bannerImageUrlCtrl = TextEditingController(text: currentBrand.bannerImageUrl);
+    _bannerImageUrlCtrl = TextEditingController(
+      text: currentBrand.bannerImageUrl,
+    );
     _selectedBusinessType = currentBrand.businessType;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -242,48 +244,62 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
         bottom: isWideDashboard
             ? null
             : TabBar(
-          controller: _tabController,
-          isScrollable: true,
-          indicatorColor: primary,
-          labelColor: primary,
-          unselectedLabelColor: theme.colorScheme.onSurface.withAlpha(140),
-          tabs: [
-            Tab(
-              icon: const Icon(Icons.analytics_outlined, size: 20),
-              text: loc.isArabic ? 'التقارير والمبيعات' : 'Reports & Sales',
-            ),
-            Tab(
-              icon: const Icon(Icons.inventory_2_outlined, size: 20),
-              text: loc.isArabic ? 'إدارة المنتجات' : 'Products Management',
-            ),
-            Tab(
-              icon: const Icon(Icons.shopping_bag_outlined, size: 20),
-              text: loc.isArabic ? 'المنتجات المشتراة' : 'Purchased Products',
-            ),
-            Tab(
-              icon: const Icon(Icons.manage_accounts_outlined, size: 20),
-              text: loc.isArabic ? 'بيانات المستخدمين' : 'Users Management',
-            ),
-            Tab(
-              icon: const Icon(Icons.support_agent_outlined, size: 20),
-              text: loc.isArabic
-                  ? '\u0631\u0633\u0627\u0626\u0644 \u0627\u0644\u062F\u0639\u0645'
-                  : 'Support Inbox',
-            ),
-            Tab(
-              icon: const Icon(Icons.delivery_dining_outlined, size: 20),
-              text: loc.isArabic ? 'مراجعة طلبات المندوبين' : 'Courier Review',
-            ),
-            Tab(
-              icon: const Icon(Icons.local_offer_outlined, size: 20),
-              text: loc.isArabic ? 'رموز الخصم' : 'Promo Codes',
-            ),
-            Tab(
-              icon: const Icon(Icons.tune_rounded, size: 20),
-              text: loc.isArabic ? 'هوية الخدمة والتواصل' : 'Brand & Contacts',
-            ),
-          ],
-        ),
+                controller: _tabController,
+                isScrollable: true,
+                indicatorColor: primary,
+                labelColor: primary,
+                unselectedLabelColor: theme.colorScheme.onSurface.withAlpha(
+                  140,
+                ),
+                tabs: [
+                  Tab(
+                    icon: const Icon(Icons.analytics_outlined, size: 20),
+                    text: loc.isArabic
+                        ? 'التقارير والمبيعات'
+                        : 'Reports & Sales',
+                  ),
+                  Tab(
+                    icon: const Icon(Icons.inventory_2_outlined, size: 20),
+                    text: loc.isArabic
+                        ? 'إدارة المنتجات'
+                        : 'Products Management',
+                  ),
+                  Tab(
+                    icon: const Icon(Icons.shopping_bag_outlined, size: 20),
+                    text: loc.isArabic
+                        ? 'المنتجات المشتراة'
+                        : 'Purchased Products',
+                  ),
+                  Tab(
+                    icon: const Icon(Icons.manage_accounts_outlined, size: 20),
+                    text: loc.isArabic
+                        ? 'بيانات المستخدمين'
+                        : 'Users Management',
+                  ),
+                  Tab(
+                    icon: const Icon(Icons.support_agent_outlined, size: 20),
+                    text: loc.isArabic
+                        ? '\u0631\u0633\u0627\u0626\u0644 \u0627\u0644\u062F\u0639\u0645'
+                        : 'Support Inbox',
+                  ),
+                  Tab(
+                    icon: const Icon(Icons.delivery_dining_outlined, size: 20),
+                    text: loc.isArabic
+                        ? 'مراجعة طلبات المندوبين'
+                        : 'Courier Review',
+                  ),
+                  Tab(
+                    icon: const Icon(Icons.local_offer_outlined, size: 20),
+                    text: loc.isArabic ? 'رموز الخصم' : 'Promo Codes',
+                  ),
+                  Tab(
+                    icon: const Icon(Icons.tune_rounded, size: 20),
+                    text: loc.isArabic
+                        ? 'هوية الخدمة والتواصل'
+                        : 'Brand & Contacts',
+                  ),
+                ],
+              ),
       ),
       body: Column(
         children: [
@@ -512,65 +528,65 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
           ),
           const SizedBox(height: 16),
 
-          // KPI Cards Grid
+          // KPI Cards Grid (adaptive width, natural height to avoid clipping)
           LayoutBuilder(
             builder: (context, constraints) {
-              final crossAxisCount = constraints.maxWidth >= 1100
+              final availableWidth = constraints.maxWidth;
+              final columns = availableWidth >= 1020
                   ? 4
-                  : constraints.maxWidth >= 620
-                      ? 2
-                      : 1;
-              return GridView.count(
-                crossAxisCount: crossAxisCount,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-                childAspectRatio: crossAxisCount == 1
-                    ? 3.2
-                    : crossAxisCount == 2
-                        ? 1.6
-                        : 1.4,
+                  : availableWidth >= 540
+                  ? 2
+                  : 1;
+              const spacing = 12.0;
+              final cardWidth = columns == 1
+                  ? availableWidth
+                  : (availableWidth - spacing * (columns - 1)) / columns;
+              final kpiCards = [
+                _buildKpiCard(
+                  title: loc.isArabic ? 'إجمالي المبيعات' : 'Total Revenue',
+                  value:
+                      '${totalRevenue.toStringAsFixed(1)} ${loc.translate("sar")}',
+                  growth: '+28.4%',
+                  icon: Icons.payments_outlined,
+                  color: const Color(0xFF10B981),
+                  theme: theme,
+                ),
+                _buildKpiCard(
+                  title: loc.isArabic ? 'إجمالي الطلبات' : 'Total Orders',
+                  value: '$totalOrdersCount ${loc.isArabic ? "طلب" : "orders"}',
+                  growth: '+14.2%',
+                  icon: Icons.shopping_cart_checkout_outlined,
+                  color: const Color(0xFF3B82F6),
+                  theme: theme,
+                ),
+                _buildKpiCard(
+                  title: loc.isArabic
+                      ? 'طلبات اكتملت بنجاح'
+                      : 'Delivered Orders',
+                  value:
+                      '$completedOrdersCount ${loc.isArabic ? "مكتمل" : "completed"}',
+                  growth: '+19.0%',
+                  icon: Icons.task_alt_rounded,
+                  color: const Color(0xFF8B5CF6),
+                  theme: theme,
+                ),
+                _buildKpiCard(
+                  title: loc.isArabic
+                      ? 'المستخدمين المسجلين'
+                      : 'Registered Users',
+                  value: '$userCount ${loc.isArabic ? "مستخدم" : "users"}',
+                  growth: '+35.5%',
+                  icon: Icons.people_outline_rounded,
+                  color: const Color(0xFFF59E0B),
+                  theme: theme,
+                ),
+              ];
+              return Wrap(
+                spacing: spacing,
+                runSpacing: spacing,
                 children: [
-                  _buildKpiCard(
-                    title: loc.isArabic ? 'إجمالي المبيعات' : 'Total Revenue',
-                    value:
-                        '${totalRevenue.toStringAsFixed(1)} ${loc.translate("sar")}',
-                    growth: '+28.4%',
-                    icon: Icons.payments_outlined,
-                    color: const Color(0xFF10B981),
-                    theme: theme,
-                  ),
-                  _buildKpiCard(
-                    title: loc.isArabic ? 'إجمالي الطلبات' : 'Total Orders',
-                    value:
-                        '$totalOrdersCount ${loc.isArabic ? "طلب" : "orders"}',
-                    growth: '+14.2%',
-                    icon: Icons.shopping_cart_checkout_outlined,
-                    color: const Color(0xFF3B82F6),
-                    theme: theme,
-                  ),
-                  _buildKpiCard(
-                    title: loc.isArabic
-                        ? 'طلبات اكتملت بنجاح'
-                        : 'Delivered Orders',
-                    value:
-                        '$completedOrdersCount ${loc.isArabic ? "مكتمل" : "completed"}',
-                    growth: '+19.0%',
-                    icon: Icons.task_alt_rounded,
-                    color: const Color(0xFF8B5CF6),
-                    theme: theme,
-                  ),
-                  _buildKpiCard(
-                    title: loc.isArabic
-                        ? 'المستخدمين المسجلين'
-                        : 'Registered Users',
-                    value: '$userCount ${loc.isArabic ? "مستخدم" : "users"}',
-                    growth: '+35.5%',
-                    icon: Icons.people_outline_rounded,
-                    color: const Color(0xFFF59E0B),
-                    theme: theme,
-                  ),
+                  for (final card in kpiCards)
+                    SizedBox(width: cardWidth, child: card),
                 ],
               );
             },
@@ -584,46 +600,10 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
             ),
             child: Padding(
               padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: primary.withAlpha(25),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(
-                      Icons.point_of_sale_rounded,
-                      color: primary,
-                      size: 28,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          loc.isArabic
-                              ? 'متوسط قيمة سلة الشراء (AOV)'
-                              : 'Average Order Value (AOV)',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: theme.colorScheme.onSurface.withAlpha(140),
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${avgOrderVal.toStringAsFixed(1)} ${loc.translate("sar")}',
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final compact = constraints.maxWidth < 460;
+                  final badge = Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
                       vertical: 6,
@@ -640,301 +620,359 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
                         fontSize: 12,
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 20),
-
-          Card(
-            margin: EdgeInsets.zero,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+                  );
+                  return Wrap(
+                    spacing: 14,
+                    runSpacing: 12,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    alignment: WrapAlignment.spaceBetween,
                     children: [
-                      Icon(Icons.bar_chart_rounded, color: primary),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          loc.isArabic
-                              ? '\u0625\u062D\u0635\u0627\u0626\u064A\u0627\u062A \u0634\u0647\u0631\u064A\u0629'
-                              : 'Monthly statistics',
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        loc.isArabic
-                            ? '\u0622\u062E\u0631 6 \u0623\u0634\u0647\u0631'
-                            : 'Last 6 months',
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          '${monthlyStats.last.revenue.toStringAsFixed(0)} ${loc.translate('sar')}',
-                          style: TextStyle(
-                            color: primary,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        '${monthlyStats.last.orderCount} ${loc.isArabic ? '\u0637\u0644\u0628' : 'orders'}',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-                  SizedBox(
-                    height: 142,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        for (final stat in monthlyStats)
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 3,
+                      SizedBox(
+                        width: compact
+                            ? constraints.maxWidth
+                            : constraints.maxWidth - 150,
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: primary.withAlpha(25),
+                                borderRadius: BorderRadius.circular(12),
                               ),
+                              child: Icon(
+                                Icons.point_of_sale_rounded,
+                                color: primary,
+                                size: 28,
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
                               child: Column(
-                                mainAxisAlignment: MainAxisAlignment.end,
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Text(
-                                      stat.revenue.toStringAsFixed(0),
-                                      style: TextStyle(
-                                        fontSize: 10,
-                                        color:
-                                            theme.colorScheme.onSurfaceVariant,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 5),
-                                  Container(
-                                    width: double.infinity,
-                                    height: maxMonthlyRevenue == 0
-                                        ? 4
-                                        : 76 * stat.revenue / maxMonthlyRevenue,
-                                    decoration: BoxDecoration(
-                                      color:
-                                          stat.month.month == now.month &&
-                                              stat.month.year == now.year
-                                          ? primary
-                                          : primary.withAlpha(110),
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 6),
                                   Text(
                                     loc.isArabic
-                                        ? monthNamesAr[stat.month.month - 1]
-                                        : monthNamesEn[stat.month.month - 1],
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                                        ? 'متوسط قيمة سلة الشراء (AOV)'
+                                        : 'Average Order Value (AOV)',
                                     style: TextStyle(
-                                      fontSize: 9,
-                                      color: theme.colorScheme.onSurfaceVariant,
+                                      fontSize: 12,
+                                      color: theme.colorScheme.onSurface
+                                          .withAlpha(140),
                                     ),
                                   ),
+                                  const SizedBox(height: 4),
                                   Text(
-                                    '${stat.orderCount} ${loc.isArabic ? '\u0637\u0644\u0628' : 'orders'}',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 8,
-                                      color: theme.colorScheme.onSurfaceVariant,
+                                    '${avgOrderVal.toStringAsFixed(1)} ${loc.translate("sar")}',
+                                    style: const TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.bold,
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
+                          ],
+                        ),
+                      ),
+                      badge,
+                    ],
+                  );
+                },
               ),
             ),
           ),
           const SizedBox(height: 20),
 
-          Card(
-            margin: EdgeInsets.zero,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(Icons.reviews_outlined, color: primary),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          loc.isArabic
-                              ? 'تحليلات تقييمات العملاء'
-                              : 'Customer review analytics',
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      if (_isLoadingSupabaseData)
-                        const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  if (_reviewAnalyticsError != null)
-                    Text(
-                      loc.isArabic
-                          ? 'تعذر تحميل التقييمات من قاعدة البيانات: $_reviewAnalyticsError'
-                          : 'Could not load review rows from the database: $_reviewAnalyticsError',
-                      style: const TextStyle(color: Colors.red, fontSize: 12),
-                    )
-                  else ...[
+          // Monthly Statistics & Review Analytics (side-by-side on wide screens)
+          _responsiveFieldPair(
+            Card(
+              margin: EdgeInsets.zero,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Row(
                       children: [
+                        Icon(Icons.bar_chart_rounded, color: primary),
+                        const SizedBox(width: 8),
                         Expanded(
-                          child: _reviewMetric(
-                            loc.isArabic ? 'إجمالي التقييمات' : 'Total reviews',
-                            '${_supabaseReviews.length}',
-                            Icons.rate_review_outlined,
-                            theme,
+                          child: Text(
+                            loc.isArabic
+                                ? '\u0625\u062D\u0635\u0627\u0626\u064A\u0627\u062A \u0634\u0647\u0631\u064A\u0629'
+                                : 'Monthly statistics',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: _reviewMetric(
-                            loc.isArabic ? 'متوسط النجوم' : 'Average rating',
-                            reviewRatings.isEmpty
-                                ? '—'
-                                : '${averageReviewRating.toStringAsFixed(2)} / 5',
-                            Icons.star_rounded,
-                            theme,
+                        Text(
+                          loc.isArabic
+                              ? '\u0622\u062E\u0631 6 \u0623\u0634\u0647\u0631'
+                              : 'Last 6 months',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: theme.colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 14),
-                    for (final stars in [5, 4, 3, 2, 1])
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 3),
-                        child: Row(
-                          children: [
-                            SizedBox(
-                              width: 42,
-                              child: Text(
-                                '$stars',
-                                style: const TextStyle(fontSize: 12),
-                              ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${monthlyStats.last.revenue.toStringAsFixed(0)} ${loc.translate('sar')}',
+                            style: TextStyle(
+                              color: primary,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
                             ),
-                            Expanded(
-                              child: LinearProgressIndicator(
-                                value: reviewRatings.isEmpty
-                                    ? 0
-                                    : ratingDistribution[stars]! /
-                                          reviewRatings.length,
-                                minHeight: 7,
-                                borderRadius: BorderRadius.circular(8),
-                                color: primary,
-                                backgroundColor:
-                                    theme.colorScheme.surfaceContainerHighest,
-                              ),
-                            ),
-                            SizedBox(
-                              width: 36,
-                              child: Text(
-                                '${ratingDistribution[stars]}',
-                                textAlign: TextAlign.end,
-                                style: const TextStyle(fontSize: 12),
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
-                      ),
-                    if (topReviewedProducts.isNotEmpty) ...[
-                      const Divider(height: 22),
-                      Text(
-                        loc.isArabic
-                            ? 'الأكثر حصولًا على تقييمات'
-                            : 'Most reviewed products',
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      const SizedBox(height: 6),
-                      for (final entry in topReviewedProducts.take(5))
-                        Builder(
-                          builder: (context) {
-                            final matchingProducts = productsVM.products.where(
-                              (p) => p.id == entry.key,
-                            );
-                            final product = matchingProducts.isEmpty
-                                ? null
-                                : matchingProducts.first;
-                            final mean =
-                                entry.value.reduce((a, b) => a + b) /
-                                entry.value.length;
-                            return ListTile(
-                              dense: true,
-                              contentPadding: EdgeInsets.zero,
-                              title: Text(
-                                product?.localizedName(loc.isArabic) ??
-                                    entry.key,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              trailing: Text(
-                                '${mean.toStringAsFixed(1)} . ${entry.value.length}',
-                              ),
-                            );
-                          },
-                        ),
-                    ],
-                    if (_supabaseReviews.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Text(
-                          loc.isArabic
-                              ? 'لا توجد تقييمات محفوظة حتى الآن.'
-                              : 'No reviews have been saved yet.',
+                        Text(
+                          '${monthlyStats.last.orderCount} ${loc.isArabic ? '\u0637\u0644\u0628' : 'orders'}',
                           style: TextStyle(
+                            fontSize: 12,
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
                         ),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                    SizedBox(
+                      height: 142,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          for (final stat in monthlyStats)
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 3,
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  children: [
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        stat.revenue.toStringAsFixed(0),
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          color: theme
+                                              .colorScheme
+                                              .onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 5),
+                                    Container(
+                                      width: double.infinity,
+                                      height: maxMonthlyRevenue == 0
+                                          ? 4
+                                          : 76 *
+                                                stat.revenue /
+                                                maxMonthlyRevenue,
+                                      decoration: BoxDecoration(
+                                        color:
+                                            stat.month.month == now.month &&
+                                                stat.month.year == now.year
+                                            ? primary
+                                            : primary.withAlpha(110),
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      loc.isArabic
+                                          ? monthNamesAr[stat.month.month - 1]
+                                          : monthNamesEn[stat.month.month - 1],
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 9,
+                                        color:
+                                            theme.colorScheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                    Text(
+                                      '${stat.orderCount} ${loc.isArabic ? '\u0637\u0644\u0628' : 'orders'}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 8,
+                                        color:
+                                            theme.colorScheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
+                    ),
                   ],
-                ],
+                ),
               ),
             ),
+            Card(
+              margin: EdgeInsets.zero,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.reviews_outlined, color: primary),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            loc.isArabic
+                                ? 'تحليلات تقييمات العملاء'
+                                : 'Customer review analytics',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        if (_isLoadingSupabaseData)
+                          const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    if (_reviewAnalyticsError != null)
+                      Text(
+                        loc.isArabic
+                            ? 'تعذر تحميل التقييمات من قاعدة البيانات: $_reviewAnalyticsError'
+                            : 'Could not load review rows from the database: $_reviewAnalyticsError',
+                        style: const TextStyle(color: Colors.red, fontSize: 12),
+                      )
+                    else ...[
+                      _responsiveFieldPair(
+                        _reviewMetric(
+                          loc.isArabic ? 'إجمالي التقييمات' : 'Total reviews',
+                          '${_supabaseReviews.length}',
+                          Icons.rate_review_outlined,
+                          theme,
+                        ),
+                        _reviewMetric(
+                          loc.isArabic ? 'متوسط النجوم' : 'Average rating',
+                          reviewRatings.isEmpty
+                              ? '—'
+                              : '${averageReviewRating.toStringAsFixed(2)} / 5',
+                          Icons.star_rounded,
+                          theme,
+                        ),
+                        breakpoint: 320,
+                        spacing: 10,
+                      ),
+                      const SizedBox(height: 14),
+                      for (final stars in [5, 4, 3, 2, 1])
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 3),
+                          child: Row(
+                            children: [
+                              SizedBox(
+                                width: 42,
+                                child: Text(
+                                  '$stars',
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                              ),
+                              Expanded(
+                                child: LinearProgressIndicator(
+                                  value: reviewRatings.isEmpty
+                                      ? 0
+                                      : ratingDistribution[stars]! /
+                                            reviewRatings.length,
+                                  minHeight: 7,
+                                  borderRadius: BorderRadius.circular(8),
+                                  color: primary,
+                                  backgroundColor:
+                                      theme.colorScheme.surfaceContainerHighest,
+                                ),
+                              ),
+                              SizedBox(
+                                width: 36,
+                                child: Text(
+                                  '${ratingDistribution[stars]}',
+                                  textAlign: TextAlign.end,
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      if (topReviewedProducts.isNotEmpty) ...[
+                        const Divider(height: 22),
+                        Text(
+                          loc.isArabic
+                              ? 'الأكثر حصولًا على تقييمات'
+                              : 'Most reviewed products',
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        const SizedBox(height: 6),
+                        for (final entry in topReviewedProducts.take(5))
+                          Builder(
+                            builder: (context) {
+                              final matchingProducts = productsVM.products
+                                  .where((p) => p.id == entry.key);
+                              final product = matchingProducts.isEmpty
+                                  ? null
+                                  : matchingProducts.first;
+                              final mean =
+                                  entry.value.reduce((a, b) => a + b) /
+                                  entry.value.length;
+                              return ListTile(
+                                dense: true,
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(
+                                  product?.localizedName(loc.isArabic) ??
+                                      entry.key,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                trailing: Text(
+                                  '${mean.toStringAsFixed(1)} . ${entry.value.length}',
+                                ),
+                              );
+                            },
+                          ),
+                      ],
+                      if (_supabaseReviews.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(
+                            loc.isArabic
+                                ? 'لا توجد تقييمات محفوظة حتى الآن.'
+                                : 'No reviews have been saved yet.',
+                            style: TextStyle(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            breakpoint: 920,
+            spacing: 16,
           ),
           const SizedBox(height: 20),
 
@@ -947,11 +985,13 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
           ),
           const SizedBox(height: 12),
 
-          ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
+          _responsiveCardGrid(
             itemCount: productsVM.products.take(5).length,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
+            minCardWidth: 340,
+            maxColumns: 2,
+            spacing: 10,
+            padding: EdgeInsets.zero,
+            shrinkWrap: true,
             itemBuilder: (context, i) {
               final prod = productsVM.products[i];
               return Card(
@@ -978,6 +1018,8 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
                   ),
                   title: Text(
                     prod.localizedName(loc.isArabic),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
@@ -1088,68 +1130,70 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
                   runSpacing: 10,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                SizedBox(
-                  width: searchWidth,
-                  child: TextField(
-                    onChanged: (val) =>
-                        setState(() => _productSearchQuery = val),
-                    decoration: InputDecoration(
-                      hintText: loc.isArabic
-                          ? 'بحث في المنتجات بالاسم أو السعر...'
-                          : 'Search products...',
-                      prefixIcon: const Icon(Icons.search_rounded),
-                      filled: true,
-                      fillColor: theme.colorScheme.surfaceContainerHighest
-                          .withAlpha(100),
-                      contentPadding: const EdgeInsets.symmetric(
-                        vertical: 0,
-                        horizontal: 16,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide.none,
+                    SizedBox(
+                      width: searchWidth,
+                      child: TextField(
+                        onChanged: (val) =>
+                            setState(() => _productSearchQuery = val),
+                        decoration: InputDecoration(
+                          hintText: loc.isArabic
+                              ? 'بحث في المنتجات بالاسم أو السعر...'
+                              : 'Search products...',
+                          prefixIcon: const Icon(Icons.search_rounded),
+                          filled: true,
+                          fillColor: theme.colorScheme.surfaceContainerHighest
+                              .withAlpha(100),
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 0,
+                            horizontal: 16,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide.none,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-                IconButton(
-                  tooltip: loc.isArabic
-                      ? 'إدارة التصنيفات'
-                      : 'Manage categories',
-                  style: IconButton.styleFrom(
-                    backgroundColor: primary.withAlpha(20),
-                  ),
-                  icon: Icon(Icons.category_outlined, color: primary),
-                  onPressed: () => _showCategoryManager(context),
-                ),
-                IconButton(
-                  tooltip: loc.isArabic ? 'تحديث المنتجات' : 'Refresh Products',
-                  style: IconButton.styleFrom(
-                    backgroundColor: primary.withAlpha(20),
-                  ),
-                  icon: Icon(Icons.cloud_sync_rounded, color: primary),
-                  onPressed: () async {
-                    final messenger = ScaffoldMessenger.of(context);
-                    final isAr = loc.isArabic;
-                    final success = await productsVM
-                        .refreshProductsFromSupabase();
-                    if (!mounted) return;
-                    messenger.showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          success
-                              ? (isAr
-                                    ? 'تم تحديث منتجات tempMarket'
-                                    : 'tempMarket products refreshed!')
-                              : 'Failed: ${productsVM.errorMessage}',
-                        ),
-                        backgroundColor: success
-                            ? const Color(0xFF10B981)
-                            : Colors.red,
+                    IconButton(
+                      tooltip: loc.isArabic
+                          ? 'إدارة التصنيفات'
+                          : 'Manage categories',
+                      style: IconButton.styleFrom(
+                        backgroundColor: primary.withAlpha(20),
                       ),
-                    );
-                  },
-                ),
+                      icon: Icon(Icons.category_outlined, color: primary),
+                      onPressed: () => _showCategoryManager(context),
+                    ),
+                    IconButton(
+                      tooltip: loc.isArabic
+                          ? 'تحديث المنتجات'
+                          : 'Refresh Products',
+                      style: IconButton.styleFrom(
+                        backgroundColor: primary.withAlpha(20),
+                      ),
+                      icon: Icon(Icons.cloud_sync_rounded, color: primary),
+                      onPressed: () async {
+                        final messenger = ScaffoldMessenger.of(context);
+                        final isAr = loc.isArabic;
+                        final success = await productsVM
+                            .refreshProductsFromSupabase();
+                        if (!mounted) return;
+                        messenger.showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              success
+                                  ? (isAr
+                                        ? 'تم تحديث منتجات tempMarket'
+                                        : 'tempMarket products refreshed!')
+                                  : 'Failed: ${productsVM.errorMessage}',
+                            ),
+                            backgroundColor: success
+                                ? const Color(0xFF10B981)
+                                : Colors.red,
+                          ),
+                        );
+                      },
+                    ),
                   ],
                 );
               },
@@ -1180,10 +1224,12 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
                       ],
                     ),
                   )
-                : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 80),
+                : _responsiveCardGrid(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
+                    minCardWidth: 340,
+                    maxColumns: 3,
+                    spacing: 12,
                     itemCount: filteredProds.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
                       final prod = filteredProds[index];
                       return Card(
@@ -1193,7 +1239,7 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
                         child: Padding(
                           padding: const EdgeInsets.all(12),
                           child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               // Product Image
                               ClipRRect(
@@ -1216,7 +1262,7 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 14),
+                              const SizedBox(width: 12),
 
                               // Product Info
                               Expanded(
@@ -1229,7 +1275,7 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
                                         fontWeight: FontWeight.bold,
                                         fontSize: 14,
                                       ),
-                                      maxLines: 1,
+                                      maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                     const SizedBox(height: 4),
@@ -1260,7 +1306,7 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
                                         ),
                                       ),
                                     ),
-                                    const SizedBox(height: 5),
+                                    const SizedBox(height: 6),
                                     Wrap(
                                       spacing: 5,
                                       runSpacing: 4,
@@ -1307,7 +1353,7 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
                               ),
 
                               // Edit & Delete Actions
-                              Row(
+                              Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   IconButton(
@@ -1495,64 +1541,69 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
                 : (loc.isArabic ? 'تعديل التصنيف' : 'Edit category'),
           ),
           content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: nameArController,
-                  textDirection: TextDirection.rtl,
-                  decoration: InputDecoration(
-                    labelText: loc.isArabic
-                        ? 'اسم التصنيف بالعربية'
-                        : 'Category name in Arabic',
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 460),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    controller: nameArController,
+                    textDirection: TextDirection.rtl,
+                    decoration: InputDecoration(
+                      labelText: loc.isArabic
+                          ? 'اسم التصنيف بالعربية'
+                          : 'Category name in Arabic',
+                    ),
                   ),
-                ),
-                TextField(
-                  controller: nameEnController,
-                  decoration: InputDecoration(
-                    labelText: loc.isArabic
-                        ? 'اسم التصنيف بالإنجليزية'
-                        : 'Category name in English',
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: nameEnController,
+                    decoration: InputDecoration(
+                      labelText: loc.isArabic
+                          ? 'اسم التصنيف بالإنجليزية'
+                          : 'Category name in English',
+                    ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  value: businessType,
-                  decoration: InputDecoration(
-                    labelText: loc.isArabic ? 'نوع النشاط' : 'Business type',
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    value: businessType,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText: loc.isArabic ? 'نوع النشاط' : 'Business type',
+                    ),
+                    items: [
+                      DropdownMenuItem(
+                        value: 'all',
+                        child: Text(loc.isArabic ? 'الكل' : 'All'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'factory',
+                        child: Text(loc.isArabic ? 'مصنع' : 'Factory'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'mall',
+                        child: Text(loc.isArabic ? 'متجر' : 'Mall'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'pharmacy',
+                        child: Text(loc.isArabic ? 'صيدلية' : 'Pharmacy'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'restaurant',
+                        child: Text(loc.isArabic ? 'مطعم' : 'Restaurant'),
+                      ),
+                    ],
+                    onChanged: (value) {
+                      if (value != null)
+                        setDialogState(() => businessType = value);
+                    },
                   ),
-                  items: [
-                    DropdownMenuItem(
-                      value: 'all',
-                      child: Text(loc.isArabic ? 'الكل' : 'All'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'factory',
-                      child: Text(loc.isArabic ? 'مصنع' : 'Factory'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'mall',
-                      child: Text(loc.isArabic ? 'متجر' : 'Mall'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'pharmacy',
-                      child: Text(loc.isArabic ? 'صيدلية' : 'Pharmacy'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'restaurant',
-                      child: Text(loc.isArabic ? 'مطعم' : 'Restaurant'),
-                    ),
+                  if (errorText.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Text(errorText, style: const TextStyle(color: Colors.red)),
                   ],
-                  onChanged: (value) {
-                    if (value != null)
-                      setDialogState(() => businessType = value);
-                  },
-                ),
-                if (errorText.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Text(errorText, style: const TextStyle(color: Colors.red)),
                 ],
-              ],
+              ),
             ),
           ),
           actions: [
@@ -1747,10 +1798,12 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
       );
     }
 
-    return ListView.separated(
+    return _responsiveCardGrid(
       padding: const EdgeInsets.all(16),
+      minCardWidth: 360,
+      maxColumns: 2,
+      spacing: 14,
       itemCount: orders.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 14),
       itemBuilder: (context, index) {
         final order = orders[index];
         final customerName =
@@ -1771,13 +1824,18 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      '${loc.translate("order_id")}: ${order.id}',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
+                    Expanded(
+                      child: Text(
+                        '${loc.translate("order_id")}: ${order.id}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
                       ),
                     ),
+                    const SizedBox(width: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
@@ -2038,12 +2096,14 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
         ),
         const SizedBox(height: 10),
 
-        // Users List
+        // Users List (adaptive grid)
         Expanded(
-          child: ListView.separated(
+          child: _responsiveCardGrid(
             padding: const EdgeInsets.all(16),
+            minCardWidth: 320,
+            maxColumns: 3,
+            spacing: 12,
             itemCount: filteredUsers.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 10),
             itemBuilder: (context, index) {
               final user = filteredUsers[index];
               return Card(
@@ -2215,10 +2275,12 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
 
     return RefreshIndicator(
       onRefresh: _loadSupabaseAdminData,
-      child: ListView.separated(
+      child: _responsiveCardGrid(
         padding: const EdgeInsets.all(16),
+        minCardWidth: 340,
+        maxColumns: 2,
+        spacing: 12,
         itemCount: _supportTickets.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 10),
         itemBuilder: (context, index) {
           final ticket = _supportTickets[index];
           final replied = (ticket['admin_reply']?.toString() ?? '').isNotEmpty;
@@ -2315,29 +2377,32 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
               : 'Reply to support request',
         ),
         content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '${ticket['user_name'] ?? ''} · $subject',
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
-              Text(ticket['message']?.toString() ?? ''),
-              const SizedBox(height: 16),
-              TextField(
-                controller: replyController,
-                minLines: 3,
-                maxLines: 6,
-                decoration: InputDecoration(
-                  labelText: loc.isArabic
-                      ? '\u0631\u062F \u0641\u0631\u064A\u0642 \u0627\u0644\u062F\u0639\u0645'
-                      : 'Your reply',
-                  border: const OutlineInputBorder(),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 460),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${ticket['user_name'] ?? ''} · $subject',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
-              ),
-            ],
+                const SizedBox(height: 8),
+                Text(ticket['message']?.toString() ?? ''),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: replyController,
+                  minLines: 3,
+                  maxLines: 6,
+                  decoration: InputDecoration(
+                    labelText: loc.isArabic
+                        ? '\u0631\u062F \u0641\u0631\u064A\u0642 \u0627\u0644\u062F\u0639\u0645'
+                        : 'Your reply',
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         actions: [
@@ -2407,10 +2472,12 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
 
     return RefreshIndicator(
       onRefresh: _loadSupabaseAdminData,
-      child: ListView.separated(
+      child: _responsiveCardGrid(
         padding: const EdgeInsets.all(16),
+        minCardWidth: 340,
+        maxColumns: 2,
+        spacing: 12,
         itemCount: _driverApplications.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
           final app = _driverApplications[index];
           final status = app['status']?.toString() ?? 'pending';
@@ -2484,8 +2551,10 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
                   ],
                   if (status == 'pending') ...[
                     const Divider(height: 24),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
+                    Wrap(
+                      alignment: WrapAlignment.end,
+                      spacing: 8,
+                      runSpacing: 8,
                       children: [
                         OutlinedButton(
                           onPressed: () => _updateDriverApplicationStatus(
@@ -2497,7 +2566,6 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
                           ),
                           child: Text(loc.isArabic ? 'رفض' : 'Reject'),
                         ),
-                        const SizedBox(width: 8),
                         ElevatedButton(
                           onPressed: () => _updateDriverApplicationStatus(
                             app['id'].toString(),
@@ -2595,10 +2663,12 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
                         ),
                       ],
                     )
-                  : ListView.separated(
+                  : _responsiveCardGrid(
                       padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),
+                      minCardWidth: 320,
+                      maxColumns: 3,
+                      spacing: 12,
                       itemCount: _promoCodes.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 8),
                       itemBuilder: (context, index) {
                         final promo = _promoCodes[index];
                         final expired =
@@ -2702,68 +2772,77 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
                 : (loc.isArabic ? 'تعديل رمز الخصم' : 'Edit promo code'),
           ),
           content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: codeController,
-                  readOnly: promo != null,
-                  textCapitalization: TextCapitalization.characters,
-                  decoration: InputDecoration(
-                    labelText: loc.isArabic ? 'رمز الخصم' : 'Promo code',
-                  ),
-                ),
-                TextField(
-                  controller: discountController,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  decoration: InputDecoration(
-                    labelText: loc.isArabic ? 'نسبة الخصم (%)' : 'Discount (%)',
-                  ),
-                ),
-                TextField(
-                  controller: expiryController,
-                  readOnly: true,
-                  decoration: InputDecoration(
-                    labelText: loc.isArabic
-                        ? 'تاريخ الانتهاء (اختياري)'
-                        : 'Expiry date (optional)',
-                    hintText: 'YYYY-MM-DD',
-                    suffixIcon: IconButton(
-                      icon: const Icon(Icons.calendar_month_outlined),
-                      onPressed: () async {
-                        final selected = await showDatePicker(
-                          context: context,
-                          initialDate:
-                              promo?.expiresAt != null &&
-                                  promo!.expiresAt!.isAfter(DateTime.now())
-                              ? promo.expiresAt!
-                              : DateTime.now().add(const Duration(days: 30)),
-                          firstDate: DateTime.now(),
-                          lastDate: DateTime.now().add(
-                            const Duration(days: 3650),
-                          ),
-                        );
-                        if (selected != null) {
-                          expiryController.text = selected
-                              .toIso8601String()
-                              .split('T')
-                              .first;
-                        }
-                      },
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 460),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    controller: codeController,
+                    readOnly: promo != null,
+                    textCapitalization: TextCapitalization.characters,
+                    decoration: InputDecoration(
+                      labelText: loc.isArabic ? 'رمز الخصم' : 'Promo code',
                     ),
                   ),
-                ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(loc.isArabic ? 'فعال' : 'Active'),
-                  value: isActive,
-                  onChanged: (value) => setDialogState(() => isActive = value),
-                ),
-                if (errorText.isNotEmpty)
-                  Text(errorText, style: const TextStyle(color: Colors.red)),
-              ],
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: discountController,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: InputDecoration(
+                      labelText: loc.isArabic
+                          ? 'نسبة الخصم (%)'
+                          : 'Discount (%)',
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: expiryController,
+                    readOnly: true,
+                    decoration: InputDecoration(
+                      labelText: loc.isArabic
+                          ? 'تاريخ الانتهاء (اختياري)'
+                          : 'Expiry date (optional)',
+                      hintText: 'YYYY-MM-DD',
+                      suffixIcon: IconButton(
+                        icon: const Icon(Icons.calendar_month_outlined),
+                        onPressed: () async {
+                          final selected = await showDatePicker(
+                            context: context,
+                            initialDate:
+                                promo?.expiresAt != null &&
+                                    promo!.expiresAt!.isAfter(DateTime.now())
+                                ? promo.expiresAt!
+                                : DateTime.now().add(const Duration(days: 30)),
+                            firstDate: DateTime.now(),
+                            lastDate: DateTime.now().add(
+                              const Duration(days: 3650),
+                            ),
+                          );
+                          if (selected != null) {
+                            expiryController.text = selected
+                                .toIso8601String()
+                                .split('T')
+                                .first;
+                          }
+                        },
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(loc.isArabic ? 'فعال' : 'Active'),
+                    value: isActive,
+                    onChanged: (value) =>
+                        setDialogState(() => isActive = value),
+                  ),
+                  if (errorText.isNotEmpty)
+                    Text(errorText, style: const TextStyle(color: Colors.red)),
+                ],
+              ),
             ),
           ),
           actions: [
@@ -3017,109 +3096,145 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
                     ? 'ارفع أو غيّر الصورة الظاهرة في بانر الصفحة الرئيسية.'
                     : 'Upload or change the image shown in the home banner.',
               ),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: TextFormField(
-                      controller: _bannerImageUrlCtrl,
-                      keyboardType: TextInputType.url,
-                      onChanged: (_) => setState(() {}),
-                      decoration: decoration(
-                        isArabic ? 'رابط صورة البانر' : 'Banner image URL',
-                        Icons.link_rounded,
-                      ),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final compact = constraints.maxWidth < 460;
+                  final urlField = TextFormField(
+                    controller: _bannerImageUrlCtrl,
+                    keyboardType: TextInputType.url,
+                    onChanged: (_) => setState(() {}),
+                    decoration: decoration(
+                      isArabic ? 'رابط صورة البانر' : 'Banner image URL',
+                      Icons.link_rounded,
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton.filledTonal(
-                      tooltip: isArabic ? 'رفع صورة بانر' : 'Upload banner image',
-                      icon: const Icon(Icons.upload_rounded),
-                      onPressed: _isSavingBrandSettings
-                          ? null
-                          : () async {
-                              final url = await MediaService.pickAndUploadBrandBanner(context);
-                              if (url != null && mounted) {
-                                setState(() => _bannerImageUrlCtrl.text = url);
-                              }
-                            },
-                        ),
-                        const SizedBox(width: 6),
-                        IconButton.filledTonal(
-                          tooltip: isArabic ? 'حذف صورة البانر' : 'Delete banner image',
-                          icon: const Icon(Icons.delete_outline_rounded),
-                          onPressed: _isSavingBrandSettings ||
-                                  _bannerImageUrlCtrl.text.trim().isEmpty
-                              ? null
-                              : () async {
-                                  final confirmed = await showDialog<bool>(
-                                    context: context,
-                                    builder: (dialogContext) => AlertDialog(
-                                      title: Text(
-                                        isArabic
-                                            ? 'حذف صورة البانر؟'
-                                            : 'Delete banner image?',
-                                      ),
-                                      content: Text(
-                                        isArabic
-                                            ? 'ستتم إزالة صورة البانر من التخزين والصفحة الرئيسية.'
-                                            : 'The banner image will be removed from storage and the home page.',
-                                      ),
-                                      actions: [
-                                        TextButton(
-                                          onPressed: () => Navigator.pop(dialogContext, false),
-                                          child: Text(isArabic ? 'إلغاء' : 'Cancel'),
-                                        ),
-                                        FilledButton(
-                                          onPressed: () => Navigator.pop(dialogContext, true),
-                                          child: Text(isArabic ? 'حذف' : 'Delete'),
-                                        ),
-                                      ],
-                                    ),
+                  );
+                  final actionButtons = Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton.filledTonal(
+                        tooltip: isArabic
+                            ? 'رفع صورة بانر'
+                            : 'Upload banner image',
+                        icon: const Icon(Icons.upload_rounded),
+                        onPressed: _isSavingBrandSettings
+                            ? null
+                            : () async {
+                                final url =
+                                    await MediaService.pickAndUploadBrandBanner(
+                                      context,
+                                    );
+                                if (url != null && mounted) {
+                                  setState(
+                                    () => _bannerImageUrlCtrl.text = url,
                                   );
-                                  if (confirmed != true || !mounted) return;
+                                }
+                              },
+                      ),
+                      const SizedBox(width: 6),
+                      IconButton.filledTonal(
+                        tooltip: isArabic
+                            ? 'حذف صورة البانر'
+                            : 'Delete banner image',
+                        icon: const Icon(Icons.delete_outline_rounded),
+                        onPressed:
+                            _isSavingBrandSettings ||
+                                _bannerImageUrlCtrl.text.trim().isEmpty
+                            ? null
+                            : () async {
+                                final confirmed = await showDialog<bool>(
+                                  context: context,
+                                  builder: (dialogContext) => AlertDialog(
+                                    title: Text(
+                                      isArabic
+                                          ? 'حذف صورة البانر؟'
+                                          : 'Delete banner image?',
+                                    ),
+                                    content: Text(
+                                      isArabic
+                                          ? 'ستتم إزالة صورة البانر من التخزين والصفحة الرئيسية.'
+                                          : 'The banner image will be removed from storage and the home page.',
+                                    ),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () =>
+                                            Navigator.pop(dialogContext, false),
+                                        child: Text(
+                                          isArabic ? 'إلغاء' : 'Cancel',
+                                        ),
+                                      ),
+                                      FilledButton(
+                                        onPressed: () =>
+                                            Navigator.pop(dialogContext, true),
+                                        child: Text(
+                                          isArabic ? 'حذف' : 'Delete',
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                                if (confirmed != true || !mounted) return;
 
-                                  final oldUrl = _bannerImageUrlCtrl.text.trim();
-                                  setState(() => _isSavingBrandSettings = true);
-                                  final saved = await themeVM.updateCustomBrand(
-                                    bannerImageUrl: '',
-                                  );
-                                  final deleted = saved
-                                      ? await SupabaseService().deleteBrandBanner(oldUrl)
-                                      : false;
-                                  if (!mounted) return;
-                                  setState(() {
-                                    _isSavingBrandSettings = false;
-                                    if (saved) _bannerImageUrlCtrl.clear();
-                                  });
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        saved && deleted
-                                            ? (isArabic
-                                                  ? 'تم حذف صورة البانر بنجاح.'
-                                                  : 'Banner image deleted successfully.')
-                                            : (isArabic
-                                                  ? 'تعذر حذف صورة البانر.'
-                                                  : 'Could not delete the banner image.'),
-                                      ),
-                                      backgroundColor: saved && deleted
-                                          ? const Color(0xFF10B981)
-                                          : Colors.red,
-                                      behavior: SnackBarBehavior.floating,
+                                final oldUrl = _bannerImageUrlCtrl.text.trim();
+                                setState(() => _isSavingBrandSettings = true);
+                                final saved = await themeVM.updateCustomBrand(
+                                  bannerImageUrl: '',
+                                );
+                                final deleted = saved
+                                    ? await SupabaseService().deleteBrandBanner(
+                                        oldUrl,
+                                      )
+                                    : false;
+                                if (!mounted) return;
+                                setState(() {
+                                  _isSavingBrandSettings = false;
+                                  if (saved) _bannerImageUrlCtrl.clear();
+                                });
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      saved && deleted
+                                          ? (isArabic
+                                                ? 'تم حذف صورة البانر بنجاح.'
+                                                : 'Banner image deleted successfully.')
+                                          : (isArabic
+                                                ? 'تعذر حذف صورة البانر.'
+                                                : 'Could not delete the banner image.'),
                                     ),
-                                  );
-                                },
+                                    backgroundColor: saved && deleted
+                                        ? const Color(0xFF10B981)
+                                        : Colors.red,
+                                    behavior: SnackBarBehavior.floating,
+                                  ),
+                                );
+                              },
+                      ),
+                    ],
+                  );
+                  if (compact) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        urlField,
+                        const SizedBox(height: 8),
+                        Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: actionButtons,
                         ),
                       ],
-                    ),
-                  ),
-                ],
+                    );
+                  }
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: urlField),
+                      const SizedBox(width: 10),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: actionButtons,
+                      ),
+                    ],
+                  );
+                },
               ),
               if (_bannerImageUrlCtrl.text.trim().isNotEmpty) ...[
                 const SizedBox(height: 10),
@@ -3348,181 +3463,206 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
   ) {
     final themeVM = Provider.of<ThemeViewModel>(context);
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Service Type & Brand Customizer Header
-          Text(
-            loc.isArabic
-                ? '\u062a\u062e\u0635\u064a\u0635 \u0646\u0648\u0639 \u0627\u0644\u062e\u062f\u0645\u0629 \u0648\u0647\u0648\u064a\u0629 \u0627\u0644\u0645\u0646\u0635\u0629'
-                : 'Customize Service Type & Brand',
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+    final brandSection = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Service Type & Brand Customizer Header
+        Text(
+          loc.isArabic
+              ? '\u062a\u062e\u0635\u064a\u0635 \u0646\u0648\u0639 \u0627\u0644\u062e\u062f\u0645\u0629 \u0648\u0647\u0648\u064a\u0629 \u0627\u0644\u0645\u0646\u0635\u0629'
+              : 'Customize Service Type & Brand',
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          loc.isArabic
+              ? '\u062d\u062f\u062b \u0646\u0648\u0639 \u0627\u0644\u062e\u062f\u0645\u0629 \u0648\u0627\u0633\u0645 \u0627\u0644\u0645\u0646\u0635\u0629 \u0648\u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u062a\u0648\u0627\u0635\u0644.'
+              : 'Instantly update tempMarket service type, brand title, and contact details',
+          style: TextStyle(
+            fontSize: 12,
+            color: theme.colorScheme.onSurface.withAlpha(140),
           ),
-          const SizedBox(height: 4),
-          Text(
-            loc.isArabic
-                ? '\u062d\u062f\u062b \u0646\u0648\u0639 \u0627\u0644\u062e\u062f\u0645\u0629 \u0648\u0627\u0633\u0645 \u0627\u0644\u0645\u0646\u0635\u0629 \u0648\u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u062a\u0648\u0627\u0635\u0644.'
-                : 'Instantly update tempMarket service type, brand title, and contact details',
-            style: TextStyle(
-              fontSize: 12,
-              color: theme.colorScheme.onSurface.withAlpha(140),
-            ),
-          ),
-          const SizedBox(height: 16),
+        ),
+        const SizedBox(height: 16),
+        _buildServiceContactForm(theme, loc, primary, themeVM),
+      ],
+    );
 
-          _buildServiceContactForm(theme, loc, primary, themeVM),
-          const SizedBox(height: 24),
-          // PUSH NOTIFICATIONS BROADCAST SECTION
-          Text(
-            loc.isArabic
-                ? 'بث إشعار عام للمستخدمين'
-                : 'Send Notification to Users',
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+    final notificationSection = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // PUSH NOTIFICATIONS BROADCAST SECTION
+        Text(
+          loc.isArabic
+              ? 'بث إشعار عام للمستخدمين'
+              : 'Send Notification to Users',
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          loc.isArabic
+              ? 'إرسال إشعار فوري لجميع المستخدمين لحثهم على عروض جديدة أو تنبيهات عامة'
+              : 'Send an instant notification to all users',
+          style: TextStyle(
+            fontSize: 12,
+            color: theme.colorScheme.onSurface.withAlpha(140),
           ),
-          const SizedBox(height: 4),
-          Text(
-            loc.isArabic
-                ? 'إرسال إشعار فوري لجميع المستخدمين لحثهم على عروض جديدة أو تنبيهات عامة'
-                : 'Send an instant notification to all users',
-            style: TextStyle(
-              fontSize: 12,
-              color: theme.colorScheme.onSurface.withAlpha(140),
-            ),
-          ),
-          const SizedBox(height: 12),
+        ),
+        const SizedBox(height: 16),
 
-          Card(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  TextField(
-                    controller: _notifTitleArCtrl,
-                    decoration: InputDecoration(
-                      labelText: loc.isArabic
-                          ? 'عنوان الإشعار (عربي)'
-                          : 'Notification Title (AR)',
-                      hintText: 'مثال: خصم 20% لفترة محدودة!',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
+        Card(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              children: [
+                TextField(
+                  controller: _notifTitleArCtrl,
+                  decoration: InputDecoration(
+                    labelText: loc.isArabic
+                        ? 'عنوان الإشعار (عربي)'
+                        : 'Notification Title (AR)',
+                    hintText: 'مثال: خصم 20% لفترة محدودة!',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: _notifBodyArCtrl,
-                    maxLines: 2,
-                    decoration: InputDecoration(
-                      labelText: loc.isArabic
-                          ? 'نص الإشعار (عربي)'
-                          : 'Notification Body (AR)',
-                      hintText:
-                          'اغتنم فرصة العروض الحصرية على كافة المنتجات اليوم...',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _notifBodyArCtrl,
+                  maxLines: 3,
+                  decoration: InputDecoration(
+                    labelText: loc.isArabic
+                        ? 'نص الإشعار (عربي)'
+                        : 'Notification Body (AR)',
+                    hintText:
+                        'اغتنم فرصة العروض الحصرية على كافة المنتجات اليوم...',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                ),
+                const SizedBox(height: 16),
 
-                  SizedBox(
-                    width: double.infinity,
-                    height: 46,
-                    child: ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF8B5CF6),
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF8B5CF6),
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      onPressed: _isSendingNotif
-                          ? null
-                          : () async {
-                              final title = _notifTitleArCtrl.text.trim();
-                              final body = _notifBodyArCtrl.text.trim();
-                              if (title.isEmpty || body.isEmpty) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      loc.isArabic
-                                          ? 'يرجى كتابة عنوان ونص الإشعار'
-                                          : 'Please enter title and body',
-                                    ),
-                                  ),
-                                );
-                                return;
-                              }
-
-                              setState(() => _isSendingNotif = true);
-                              final messenger = ScaffoldMessenger.of(context);
-                              final successText = loc.isArabic
-                                  ? 'تم إرسال الإشعار بنجاح!'
-                                  : 'Notification sent successfully!';
-                              final failText = loc.isArabic
-                                  ? 'فشل إرسال الإشعار، تأكد من الاتصال'
-                                  : 'Failed to send notification';
-
-                              final notif = NotificationModel(
-                                id: 'notif_${DateTime.now().millisecondsSinceEpoch}',
-                                titleAr: title,
-                                titleEn: title,
-                                bodyAr: body,
-                                bodyEn: body,
-                                timestamp: DateTime.now(),
-                                isRead: false,
-                                type: NotificationType.promo,
-                              );
-
-                              final success = await SupabaseService()
-                                  .insertNotification(notif);
-                              if (!mounted) return;
-                              setState(() => _isSendingNotif = false);
-
-                              if (success) {
-                                _notifTitleArCtrl.clear();
-                                _notifBodyArCtrl.clear();
-                              }
-                              messenger.showSnackBar(
+                    ),
+                    onPressed: _isSendingNotif
+                        ? null
+                        : () async {
+                            final title = _notifTitleArCtrl.text.trim();
+                            final body = _notifBodyArCtrl.text.trim();
+                            if (title.isEmpty || body.isEmpty) {
+                              ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                    success ? successText : failText,
+                                    loc.isArabic
+                                        ? 'يرجى كتابة عنوان ونص الإشعار'
+                                        : 'Please enter title and body',
                                   ),
-                                  backgroundColor: success
-                                      ? const Color(0xFF10B981)
-                                      : Colors.red,
                                 ),
                               );
-                            },
-                      icon: _isSendingNotif
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 2,
+                              return;
+                            }
+
+                            setState(() => _isSendingNotif = true);
+                            final messenger = ScaffoldMessenger.of(context);
+                            final successText = loc.isArabic
+                                ? 'تم إرسال الإشعار بنجاح!'
+                                : 'Notification sent successfully!';
+                            final failText = loc.isArabic
+                                ? 'فشل إرسال الإشعار، تأكد من الاتصال'
+                                : 'Failed to send notification';
+
+                            final notif = NotificationModel(
+                              id: 'notif_${DateTime.now().millisecondsSinceEpoch}',
+                              titleAr: title,
+                              titleEn: title,
+                              bodyAr: body,
+                              bodyEn: body,
+                              timestamp: DateTime.now(),
+                              isRead: false,
+                              type: NotificationType.promo,
+                            );
+
+                            final success = await SupabaseService()
+                                .insertNotification(notif);
+                            if (!mounted) return;
+                            setState(() => _isSendingNotif = false);
+
+                            if (success) {
+                              _notifTitleArCtrl.clear();
+                              _notifBodyArCtrl.clear();
+                            }
+                            messenger.showSnackBar(
+                              SnackBar(
+                                content: Text(success ? successText : failText),
+                                backgroundColor: success
+                                    ? const Color(0xFF10B981)
+                                    : Colors.red,
                               ),
-                            )
-                          : const Icon(Icons.send_rounded),
-                      label: Text(
-                        loc.isArabic
-                            ? 'إرسال الإشعار لجميع المستخدمين'
-                            : 'Send Push Notification',
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
+                            );
+                          },
+                    icon: _isSendingNotif
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : const Icon(Icons.send_rounded),
+                    label: Text(
+                      loc.isArabic
+                          ? 'إرسال الإشعار لجميع المستخدمين'
+                          : 'Send Push Notification',
+                      style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 30),
-        ],
+        ),
+      ],
+    );
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth >= 1040) {
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: 3, child: brandSection),
+                const SizedBox(width: 20),
+                Expanded(flex: 2, child: notificationSection),
+              ],
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              brandSection,
+              const SizedBox(height: 24),
+              notificationSection,
+              const SizedBox(height: 30),
+            ],
+          );
+        },
       ),
     );
   }
@@ -4581,94 +4721,80 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
                           },
                         ),
                         const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: field(
-                                priceCtrl,
-                                text('Price', '\u0627\u0644\u0633\u0639\u0631'),
-                                icon: Icons.payments_outlined,
-                                keyboardType:
-                                    const TextInputType.numberWithOptions(
-                                      decimal: true,
-                                    ),
-                                validator: (value) {
-                                  final price = double.tryParse(
-                                    value?.trim() ?? '',
-                                  );
-                                  return price == null || price <= 0
-                                      ? invalidPriceMessage
-                                      : null;
-                                },
-                              ),
+                        _responsiveFieldPair(
+                          field(
+                            priceCtrl,
+                            text('Price', '\u0627\u0644\u0633\u0639\u0631'),
+                            icon: Icons.payments_outlined,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
                             ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: field(
-                                oldPriceCtrl,
-                                text(
-                                  'Original price',
-                                  '\u0627\u0644\u0633\u0639\u0631 \u0642\u0628\u0644 \u0627\u0644\u062e\u0635\u0645',
-                                ),
-                                icon: Icons.sell_outlined,
-                                keyboardType:
-                                    const TextInputType.numberWithOptions(
-                                      decimal: true,
-                                    ),
-                                validator: (value) {
-                                  final oldPrice = value?.trim() ?? '';
-                                  if (oldPrice.isEmpty) return null;
-                                  final parsed = double.tryParse(oldPrice);
-                                  final price = double.tryParse(
-                                    priceCtrl.text.trim(),
-                                  );
-                                  return parsed == null ||
-                                          price == null ||
-                                          parsed <= price
-                                      ? text(
-                                          'Must be greater than the sale price',
-                                          '\u064a\u062c\u0628 \u0623\u0646 \u064a\u0643\u0648\u0646 \u0623\u0643\u0628\u0631 \u0645\u0646 \u0633\u0639\u0631 \u0627\u0644\u0628\u064a\u0639',
-                                        )
-                                      : null;
-                                },
-                              ),
+                            validator: (value) {
+                              final price = double.tryParse(
+                                value?.trim() ?? '',
+                              );
+                              return price == null || price <= 0
+                                  ? invalidPriceMessage
+                                  : null;
+                            },
+                          ),
+                          field(
+                            oldPriceCtrl,
+                            text(
+                              'Original price',
+                              '\u0627\u0644\u0633\u0639\u0631 \u0642\u0628\u0644 \u0627\u0644\u062e\u0635\u0645',
                             ),
-                          ],
+                            icon: Icons.sell_outlined,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            validator: (value) {
+                              final oldPrice = value?.trim() ?? '';
+                              if (oldPrice.isEmpty) return null;
+                              final parsed = double.tryParse(oldPrice);
+                              final price = double.tryParse(
+                                priceCtrl.text.trim(),
+                              );
+                              return parsed == null ||
+                                      price == null ||
+                                      parsed <= price
+                                  ? text(
+                                      'Must be greater than the sale price',
+                                      '\u064a\u062c\u0628 \u0623\u0646 \u064a\u0643\u0648\u0646 \u0623\u0643\u0628\u0631 \u0645\u0646 \u0633\u0639\u0631 \u0627\u0644\u0628\u064a\u0639',
+                                    )
+                                  : null;
+                            },
+                          ),
+                          breakpoint: 420,
+                          spacing: 10,
                         ),
                         const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: field(
-                                stockCtrl,
-                                text(
-                                  'Stock quantity',
-                                  '\u0643\u0645\u064a\u0629 \u0627\u0644\u0645\u062e\u0632\u0648\u0646',
-                                ),
-                                icon: Icons.inventory_2_outlined,
-                                keyboardType: TextInputType.number,
-                                validator: (value) {
-                                  final stock = int.tryParse(
-                                    value?.trim() ?? '',
-                                  );
-                                  return stock == null || stock < 0
-                                      ? invalidStockMessage
-                                      : null;
-                                },
-                              ),
+                        _responsiveFieldPair(
+                          field(
+                            stockCtrl,
+                            text(
+                              'Stock quantity',
+                              '\u0643\u0645\u064a\u0629 \u0627\u0644\u0645\u062e\u0632\u0648\u0646',
                             ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: field(
-                                unitArCtrl,
-                                text(
-                                  'Unit (Arabic)',
-                                  '\u0648\u062d\u062f\u0629 \u0627\u0644\u0642\u064a\u0627\u0633 \u0628\u0627\u0644\u0639\u0631\u0628\u064a\u0629',
-                                ),
-                                direction: TextDirection.rtl,
-                              ),
+                            icon: Icons.inventory_2_outlined,
+                            keyboardType: TextInputType.number,
+                            validator: (value) {
+                              final stock = int.tryParse(value?.trim() ?? '');
+                              return stock == null || stock < 0
+                                  ? invalidStockMessage
+                                  : null;
+                            },
+                          ),
+                          field(
+                            unitArCtrl,
+                            text(
+                              'Unit (Arabic)',
+                              '\u0648\u062d\u062f\u0629 \u0627\u0644\u0642\u064a\u0627\u0633 \u0628\u0627\u0644\u0639\u0631\u0628\u064a\u0629',
                             ),
-                          ],
+                            direction: TextDirection.rtl,
+                          ),
+                          breakpoint: 420,
+                          spacing: 10,
                         ),
                         const SizedBox(height: 12),
                         field(
@@ -4980,68 +5106,148 @@ class _AdminDashboardViewState extends State<AdminDashboardView>
     return Card(
       elevation: 1,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: color.withAlpha(25),
-                    borderRadius: BorderRadius.circular(10),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 112),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: color.withAlpha(25),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(icon, color: color, size: 20),
                   ),
-                  child: Icon(icon, color: color, size: 20),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: color.withAlpha(20),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    growth,
-                    style: TextStyle(
-                      color: color,
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: color.withAlpha(20),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        growth,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: color,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  value,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
+                ],
+              ),
+              const SizedBox(height: 14),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      value,
+                      maxLines: 1,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: theme.colorScheme.onSurface.withAlpha(140),
+                  const SizedBox(height: 3),
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: theme.colorScheme.onSurface.withAlpha(150),
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
       ),
+    );
+  }
+
+  Widget _responsiveCardGrid({
+    required int itemCount,
+    required Widget Function(BuildContext context, int index) itemBuilder,
+    double minCardWidth = 340,
+    int maxColumns = 3,
+    double spacing = 12,
+    EdgeInsetsGeometry padding = const EdgeInsets.all(16),
+    bool shrinkWrap = false,
+  }) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final resolvedPadding = padding.resolve(Directionality.of(context));
+        final innerWidth = (constraints.maxWidth - resolvedPadding.horizontal)
+            .clamp(0.0, double.infinity);
+        final columns = (innerWidth / minCardWidth).floor().clamp(
+          1,
+          maxColumns,
+        );
+        final cardWidth = columns == 1
+            ? innerWidth
+            : (innerWidth - spacing * (columns - 1)) / columns;
+        final content = Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+          children: [
+            for (var i = 0; i < itemCount; i++)
+              SizedBox(width: cardWidth, child: itemBuilder(context, i)),
+          ],
+        );
+        if (shrinkWrap) {
+          return Padding(padding: padding, child: content);
+        }
+        return SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: padding,
+          child: content,
+        );
+      },
+    );
+  }
+
+  Widget _responsiveFieldPair(
+    Widget first,
+    Widget second, {
+    double breakpoint = 520,
+    double spacing = 12,
+  }) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isWide = constraints.maxWidth >= breakpoint;
+        final width = isWide
+            ? (constraints.maxWidth - spacing) / 2
+            : constraints.maxWidth;
+        return Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+          children: [
+            SizedBox(width: width, child: first),
+            SizedBox(width: width, child: second),
+          ],
+        );
+      },
     );
   }
 }
